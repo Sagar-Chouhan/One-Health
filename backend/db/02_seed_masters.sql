@@ -12,7 +12,8 @@ INSERT INTO role_master (role_code, role_name) VALUES
     ('SUPERVISOR',     'Supervisor'),
     ('DISTRICT_ADMIN', 'District Administrator'),
     ('STATE_ADMIN',    'State Administrator'),
-    ('SUPER_ADMIN',    'Super Administrator');
+    ('SUPER_ADMIN',    'Super Administrator'),
+    ('NOHM_ADMIN',     'NOHM / NCDC Administrator');
 
 INSERT INTO sector_master (sector_code, sector_name, section_code, population_label, accent_color, sort_order) VALUES
     ('human',       'Human Health',  'C1', 'Human Population',     '#5B8BB8', 1),

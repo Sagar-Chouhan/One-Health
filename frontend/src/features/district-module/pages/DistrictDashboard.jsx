@@ -32,15 +32,13 @@ export default function DistrictDashboard() {
     return () => { active = false; };
   }, []);
   const error = summary.error || team.error || supervisors.error;
-  const refresh = () => { summary.refetch(); team.refetch(); supervisors.refetch(); };
-  return <DistrictPage title="District Nodal Dashboard" active="district-dashboard" actions={<button className="fbtn" onClick={refresh} disabled={summary.isFetching || team.isFetching || supervisors.isFetching}>Refresh data</button>}>
+  return <DistrictPage title="District Nodal Dashboard" active="district-dashboard">
     {error && <div className="district-error" role="alert"><p>{error.message || "Some district data could not be loaded."}</p><button className="fbtn" onClick={() => { summary.refetch(); team.refetch(); supervisors.refetch(); }}>Retry</button></div>}
     <section className="sup-section"><div className="sec-h"><h2>At a Glance</h2><span>What needs attention across your district</span></div>
-      <AtAGlanceTiles summary={summary.data} teamMetric={{ label: "Supervisors in district", value: summary.data?.supervisor_total, description: "In your district", to: "/district-team" }} approvalsPath="/district-approvals" reportsPath="/district-reports" />
+      <AtAGlanceTiles summary={summary.data} teamMetric={{ label: "Total volunteers in district", value: summary.data?.team_total, description: "In your district", to: "/district-team?view=volunteers" }} approvalsPath="/district-approvals" reportsPath="/district-reports" />
       <div className="district-stats">{[
         ["Supervisors", summary.data?.supervisor_total], ["Active supervisors", summary.data?.active_supervisors],
-        ["District volunteers", summary.data?.team_total], ["Unassigned volunteers", summary.data?.unassigned_volunteers],
-      ].map(([label, count]) => <Link key={label} to={label.includes("volunteers") ? "/district-team?view=volunteers" : "/district-team"}><span>{label}</span><strong>{count ?? "—"}</strong></Link>)}</div>
+      ].map(([label, count]) => <Link key={label} to="/district-team"><span>{label}</span><strong>{count ?? "—"}</strong></Link>)}</div>
     </section>
     <section className="sup-section"><div className="sec-h"><h2>Where your team works</h2><span>Volunteer activity across {account.district_name}</span></div>
       {!team.error && <DataMapSection profile={profile} volunteers={volunteers} geoData={geo} shownMetrics={metrics} onToggleMetric={toggleMetric} isLoading={team.isFetching} />}

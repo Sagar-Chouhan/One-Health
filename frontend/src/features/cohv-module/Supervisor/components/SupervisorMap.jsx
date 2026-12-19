@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useRef, useCallback, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { getStateMap, groupTeamLocations } from "../data/supervisorGeography.js";
+import { getStateMap, getNationalMap, nationalTeamGroups, groupTeamLocations } from "../data/supervisorGeography.js";
 import { METRICS } from "../service.js";
 
 const CANVAS_WIDTH = 900;
@@ -233,12 +233,14 @@ export default function SupervisorMap({
   const dragStartRef = useRef({ x: 0, y: 0 });
 
   const states = useMemo(() => groupTeamLocations(profile, volunteers, METRICS), [profile, volunteers]);
-  const activeState = states.get(selectedStateId) || states.values().next().value;
+  const nationalView = profile?.national && !selectedStateId;
+  const nationalState = useMemo(() => ({ id: "", name: "All states / UTs", districts: nationalTeamGroups(states) }), [states]);
+  const activeState = nationalView ? nationalState : states.get(selectedStateId) || states.values().next().value;
   const districtGroups = activeState?.districts;
   const activeDistrict = districtGroups?.get(selectedDistrictId);
   const { stateOutline, districts } = useMemo(
-    () => getStateMap(geoData, activeState, activeDistrict?.id),
-    [geoData, activeState, activeDistrict?.id],
+    () => nationalView ? getNationalMap(geoData) : getStateMap(geoData, activeState, activeDistrict?.id),
+    [geoData, activeState, activeDistrict?.id, nationalView],
   );
 
   // -------------------------------------------------------------
@@ -553,10 +555,11 @@ export default function SupervisorMap({
               resetView();
             }}
           >
-            {!activeState && <option value="">No state available</option>}
+            {profile?.national && <option value="">All states / UTs</option>}
+            {!activeState && !profile?.national && <option value="">No state available</option>}
             {[...states.values()].map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
           </select>
-          <select
+          {!nationalView && <select
             className="fbtn"
             aria-label="District"
             value={activeDistrict?.id || ""}
@@ -569,7 +572,7 @@ export default function SupervisorMap({
           >
             <option value="">All districts</option>
             {[...(districtGroups?.values() || [])].map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
-          </select>
+          </select>}
           {activeDistrict?.volunteers.length > 0 && (
             <button type="button" className="fbtn" onClick={() => openDistrictDetails(activeDistrict)}>
               District details

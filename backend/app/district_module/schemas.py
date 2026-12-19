@@ -49,7 +49,9 @@ class SupervisorPerformance(BaseModel):
     department_id: int | None = None
     department_name: str | None = None
     state_lgd_code: int
+    state_name: str | None = None
     district_lgd_code: int
+    district_name: str | None = None
     block_lgd_code: int | None = None
     block_name: str | None = None
     is_active: bool
@@ -107,6 +109,10 @@ class DistrictRecord(BaseModel):
     volunteer_id: int
     volunteer_code: str
     volunteer_name: str
+    state_lgd_code: int | None = None
+    state_name: str | None = None
+    district_lgd_code: int | None = None
+    district_name: str | None = None
     record_date: date
     verification_status: str
 

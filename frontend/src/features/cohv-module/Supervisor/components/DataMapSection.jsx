@@ -19,18 +19,20 @@ export default function DataMapSection({
   const p = profile || {};
   const teamLength = (volunteers || []).length;
   const location = [p.district, p.state].filter(Boolean).join(" · ");
-  const exportArea = (p.district || p.state || "team").replace(/[^\p{L}\p{N}-]+/gu, "-");
+  const exportArea = ([p.district, p.state].filter(Boolean).join("-") || "team").replace(/[^\p{L}\p{N}-]+/gu, "-");
 
   const handleExcelExport = useCallback(() => {
+    if (isLoading || !volunteers?.length) return;
     const activeMetricsList = METRICS.filter((m) => shownMetrics[m.k]);
     exportVolunteersCSV(volunteers, activeMetricsList, `volunteer-performance-${exportArea}.csv`);
-  }, [volunteers, shownMetrics, exportArea]);
+  }, [volunteers, shownMetrics, exportArea, isLoading]);
 
   const handleImageExport = useCallback(() => {
+    if (isLoading || !volunteers?.length) return;
     if (chartRef.current?.exportImage) {
       chartRef.current.exportImage(`volunteer-chart-${exportArea}.png`);
     }
-  }, [exportArea]);
+  }, [exportArea, isLoading, volunteers]);
 
   return (
     <section id="sec-map" className="sup-view" aria-label="Data Map and Activity Breakdown">
@@ -57,6 +59,7 @@ export default function DataMapSection({
             type="button"
             className="fbtn"
             id="v-xlsx"
+            disabled={isLoading || !teamLength}
             onClick={handleExcelExport}
           >
             Excel
@@ -65,6 +68,7 @@ export default function DataMapSection({
             type="button"
             className="fbtn"
             id="v-img"
+            disabled={isLoading || !teamLength}
             onClick={handleImageExport}
           >
             Image

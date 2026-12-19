@@ -148,14 +148,17 @@ def _volunteer_activity(db: Session, ids: list[int],
     return out
 
 
-def _volunteer_details(db: Session, ids: list[int], *, district_scope: tuple[int, int] | None = None) -> list[list[str]]:
+def _volunteer_details(db: Session, ids: list[int], *, district_scope: tuple[int, int | None] | None = None) -> list[list[str]]:
     if not ids:
         return []
     supervisor_scope = ""
     parameters: dict[str, Any] = {"ids": ids}
     if district_scope is not None:
-        supervisor_scope = " AND sup.state_lgd_code = :scope_state AND sup.district_lgd_code = :scope_district"
-        parameters.update(scope_state=district_scope[0], scope_district=district_scope[1])
+        supervisor_scope = " AND sup.state_lgd_code = :scope_state"
+        if district_scope[1] is not None:
+            supervisor_scope += " AND sup.district_lgd_code = :scope_district"
+            parameters["scope_district"] = district_scope[1]
+        parameters["scope_state"] = district_scope[0]
     rows = db.execute(
         text(
             f"""
@@ -470,7 +473,7 @@ _SUMMARY_ROWS = [
 
 def build_scoped_report(db: Session, *, ids: list[int], supervisor: dict[str, Any], report_type: str,
                         from_date: str | None, to_date: str | None,
-                        district_scope: tuple[int, int] | None = None) -> dict[str, Any]:
+                        district_scope: tuple[int, int | None] | None = None) -> dict[str, Any]:
     """Reuse report formats with a volunteer set authorized by the calling portal."""
     # Activity summary: for a single module show only that module's count per
     # volunteer; for the monthly summary show every module's counts.

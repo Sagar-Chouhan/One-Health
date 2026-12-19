@@ -4,7 +4,11 @@ from app.master_module.shared import router as shared_master_router
 from app.cohv_module.referrals.router import router as referrals_router
 from app.auth.router import router as auth_router
 from app.auth.district import router as district_auth_router
+from app.auth.state import router as state_auth_router
+from app.auth.nohm import router as nohm_auth_router
+from app.nohm_module.router import router as nohm_router
 from app.district_module.router import router as district_router
+from app.state_module.router import router as state_router
 from app.cohv_module.awareness.router import router as awareness_router
 from app.cohv_module.events.router import router as events_router
 from app.cohv_module.supervisors.router import router as supervisors_router
@@ -19,6 +23,10 @@ def include_api_routers(app):
     app.include_router(auth_router)
     app.include_router(district_auth_router)
     app.include_router(district_router)
+    app.include_router(state_auth_router)
+    app.include_router(state_router)
+    app.include_router(nohm_auth_router)
+    app.include_router(nohm_router)
     app.include_router(master_router)
     app.include_router(labels_router)
     app.include_router(shared_master_router)

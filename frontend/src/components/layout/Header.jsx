@@ -110,6 +110,18 @@ const DISTRICT_TABS = [
   { key: "resources", label: "Resources", to: "/district-resources" },
 ];
 
+const STATE_TABS = [
+  { key: "state-dashboard", label: "Dashboard", to: "/state-dashboard" },
+  { key: "state-team", label: "Supervisors & COHVs", to: "/state-team" },
+  { key: "state-approvals", label: "Approvals", to: "/state-approvals" },
+  { key: "state-reports", label: "Reports", to: "/state-reports" },
+  { key: "resources", label: "Resources", to: "/state-resources" },
+];
+
+const NOHM_TABS = STATE_TABS.map((tab) => ({
+  ...tab, key: tab.key.replace("state-", "nohm-"), to: tab.to.replace("/state-", "/nohm-"),
+}));
+
 export default function Header({ mode, active }) {
   const toast = useToast();
   const navigate = useNavigate();
@@ -118,13 +130,15 @@ export default function Header({ mode, active }) {
   const currentSession = useSelector(selectSession);
   const session = login ? {} : currentSession;
   const district = mode === "district";
-  const tabs = district ? DISTRICT_TABS : SUP_TABS;
-  const home = district ? "/district-dashboard" : "/supervisor-dashboard";
+  const state = mode === "state";
+  const nohm = mode === "nohm";
+  const tabs = nohm ? NOHM_TABS : state ? STATE_TABS : district ? DISTRICT_TABS : SUP_TABS;
+  const home = nohm ? "/nohm-dashboard" : state ? "/state-dashboard" : district ? "/district-dashboard" : "/supervisor-dashboard";
 
   const signOut = async (event) => {
     event?.preventDefault();
-    if (district) {
-      try { await apiAuthPost("/api/auth/district/logout"); }
+    if (district || state || nohm) {
+      try { await apiAuthPost(`/api/auth/${mode}/logout`); }
       catch (error) {
         if (![401, 403].includes(error.status)) { toast("Could not sign out. Please try again."); return; }
       }
@@ -196,10 +210,10 @@ export default function Header({ mode, active }) {
             ) : (
               <div className="flex items-center gap-2.5">
                 <span className="w-9 h-9 rounded-full bg-[#b85c78] text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-xs" aria-hidden="true">
-                  {district ? "DN" : "SV"}
+                  {nohm ? "NH" : state ? "SN" : district ? "DN" : "SV"}
                 </span>
                 <div className="hidden sm:block text-left leading-tight">
-                  <b className="block text-xs font-bold text-slate-900 leading-tight">{district ? "District Nodal Officer" : "COHV Supervisor"}</b>
+                  <b className="block text-xs font-bold text-slate-900 leading-tight">{nohm ? "NOHM / NCDC" : state ? "State Nodal Officer" : district ? "District Nodal Officer" : "COHV Supervisor"}</b>
                   <small className="block text-[11px] text-slate-500">{session.title || "Supervisor"}</small>
                 </div>
                 <Link

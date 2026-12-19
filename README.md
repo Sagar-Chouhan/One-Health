@@ -8,8 +8,9 @@ COHV frontend code lives in `frontend/src/features/cohv-module`; its routes,
 dashboard, reports, resources, and COHV forms are grouped together. Shared
 authentication screens, attachment/record components, utilities, and layout
 remain under `frontend/src`.
-`Masters` and `DummyModule` are separate features. The corresponding Python
-package is `backend/app/cohv_module`, imported as `app.cohv_module`.
+Master data management, district, state, and NOHM portals live in separate
+frontend features. The COHV Python package is `backend/app/cohv_module`,
+imported as `app.cohv_module`.
 
 Shared backend master-data lookups live in `backend/app/master_module`, including
 `locations`, `departments`, and `lookups`. COHV services reuse these repositories;
@@ -41,21 +42,29 @@ in `common/reporting.py`, accepting volunteer IDs already authorized by the
 calling portal. Shared dashboard response models live in
 `common/dashboard_schemas.py`. Routes, payloads and database schema are preserved.
 
-District nodal APIs live in `backend/app/district_module`, with login/logout in
-`backend/app/auth/district.py`. Apply
-`backend/db/migrations/2026_12_18_master_admin_district_scope.sql` to existing
-databases before using them. District accounts use `master_admin_account`:
+State and district nodal APIs are separate modules in
+`backend/app/state_module` and `backend/app/district_module`; shared geographic
+query logic lives in `backend/app/common/geographic_repository.py` and
+`geographic_service.py`. Apply
+`backend/db/migrations/2026_12_18_master_admin_district_scope.sql` followed by
+`backend/db/migrations/2026_12_19_master_admin_state_scope.sql` to existing
+databases before using these portals. Nodal accounts use `master_admin_account`:
 `email` is the login username, `password_hash` must be generated with
-`app.core.security.hash_pin`, `role_id` must reference the active `DISTRICT_ADMIN`
-role in `role_master`, and `district_lgd_code` must reference an active district.
+`app.core.security.hash_pin`, and `role_id` must reference an active role in
+`role_master`. `STATE_ADMIN` accounts require an active `state_lgd_code`;
+`DISTRICT_ADMIN` accounts require an active `district_lgd_code`.
 Accounts can be managed from Super Admin > Master Admin Account using the
 existing `/api/masters/master_admin_account` create/list/detail/edit/delete API.
-District accounts may use a username or email; Super Admin accounts require an
+The account form lists every active role from Roles except `SUPER_ADMIN`,
+including newly added custom roles. Existing Super Admin accounts retain a
+read-only role when edited. State and district mapping remains required only
+for State Admin and District Admin accounts respectively.
+Nodal accounts may use a username or email; Super Admin accounts require an
 email address. Passwords are hashed automatically, omitted from records and
-audit data, and optional when editing. Credential, role, district, or status
-changes revoke the account's sessions. A signed-in Super Admin cannot delete,
-deactivate, or remove their own Super Admin role. The migration adds district
-mapping and edit version tracking; it does not create credentials.
+audit data, and optional when editing. Credential, role, geographic scope, or
+status changes revoke the account's sessions. A signed-in Super Admin cannot
+delete, deactivate, or remove their own Super Admin role. The migrations add
+account geography and edit version tracking; they do not create credentials.
 
 Master account responses include `role_name`, district/state names and
 `display_values`; clients render these labels instead of resolving role IDs
@@ -66,8 +75,9 @@ and reusable record persistence/validation lives in `master_module.record_store`
 Account services use these public helpers without importing the master CRUD
 dispatcher. Account display queries are batched in `accounts_repository`.
 
-`POST /api/auth/district/login` accepts `username` (or `email`) and `password`,
-and returns a bearer token plus the account's role ID and district profile.
+`POST /api/auth/district/login` and `/api/auth/state/login` accept `username`
+(or `email`) and `password`, and return a bearer token plus the assigned
+district or state profile.
 Use that token for `/api/district/me`, `/me/summary`, `/me/supervisors`,
 `/me/supervisor-performance` (the additional supervisor graph), `/me/volunteers`
 (`/me/team` alias), `/me/registrations`, `/me/alerts`, `/me/verifications`, and
@@ -78,6 +88,35 @@ All district data is scoped to the signed-in account's state and district,
 including reports and supervisor team counts. Cross-district detail IDs return
 404. `POST /api/auth/district/logout` revokes the session. `/me/stories` provides
 the district-scoped success-story feed.
+
+The state portal exposes the same dashboard, team, approvals, reports, and
+resources views under `/state-dashboard`, `/state-team`, `/state-approvals`,
+`/state-reports`, and `/state-resources`. Its `/api/state/me/...` endpoints
+derive state scope from the authenticated `STATE_ADMIN` account; clients cannot
+select or override the state. State-wide volunteer, supervisor, approval,
+verification, report, and success-story results include district context where
+useful in the existing tables.
+
+The NOHM / NCDC portal reuses those views at `/nohm-dashboard`, `/nohm-team`,
+`/nohm-approvals`, `/nohm-reports`, and `/nohm-resources`. It shows combined
+data for all states and UTs by default. The State / Union Territory and District filters
+applies to the dashboard, team, approvals, reports/exports, and success stories,
+and stay selected while navigating between these views. Selecting another state
+clears the district selection; Search applies the selections and Reset returns
+to all states. The dashboard's
+Export CSV and Export PDF buttons export its totals, supervisor performance,
+and complete volunteer activity list for the selected area.
+Apply `backend/db/migrations/2026_12_19_nohm_portal.sql` after the administrator
+scope migrations above, then create an active **NOHM / NCDC Administrator**
+account in Super Admin > Master Admin Account. Leave state/district mappings
+blank for this national account. No demo credentials are created.
+Choose **NOHM / NCDC** on the main sign-in screen; authentication uses
+`POST /api/auth/nohm/login` and `/logout`. The authenticated `/api/nohm/me/...`
+APIs mirror the state portal, with optional `state_lgd_code` and `district_lgd_code`
+filtering. District selection requires its parent state; mismatched or inactive
+districts are rejected. `GET /api/nohm/states` supplies active state options and
+`GET /api/nohm/districts?state_lgd_code=...` supplies their active districts. Only `NOHM_ADMIN` accounts
+can use these APIs; state and district accounts retain their assigned scope.
 
 The district frontend lives in `frontend/src/features/district-module`. Choose
 District Nodal on the main login screen to use a `master_admin_account` district

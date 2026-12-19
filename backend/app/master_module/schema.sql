@@ -4,6 +4,8 @@ CREATE TABLE IF NOT EXISTS public.master_admin_account (
     account_name varchar(150) NOT NULL CHECK (length(btrim(account_name)) > 0),
     password_hash text NOT NULL,
     role_id smallint NOT NULL REFERENCES public.role_master (role_id) ON DELETE RESTRICT,
+    state_lgd_code integer CONSTRAINT fk_master_admin_account_state
+        REFERENCES public.state_master (state_lgd_code) ON DELETE RESTRICT,
     district_lgd_code integer CONSTRAINT fk_master_admin_account_district
         REFERENCES public.district_master (district_lgd_code) ON DELETE RESTRICT,
     is_active boolean NOT NULL DEFAULT true,
@@ -13,6 +15,8 @@ CREATE TABLE IF NOT EXISTS public.master_admin_account (
 );
 
 ALTER TABLE public.master_admin_account
+    ADD COLUMN IF NOT EXISTS state_lgd_code integer CONSTRAINT fk_master_admin_account_state
+        REFERENCES public.state_master (state_lgd_code) ON DELETE RESTRICT,
     ADD COLUMN IF NOT EXISTS district_lgd_code integer CONSTRAINT fk_master_admin_account_district
         REFERENCES public.district_master (district_lgd_code) ON DELETE RESTRICT,
     ADD COLUMN IF NOT EXISTS updated_at timestamptz NOT NULL DEFAULT clock_timestamp();

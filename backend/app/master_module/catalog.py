@@ -30,10 +30,10 @@ class Master:
 MASTERS = {
     "master_admin_account": Master(
         "Master Admin Account", "admin_id",
-        ("account_name", "email", "role_id", "district_lgd_code", "is_active"),
-        ("role_id", "district_lgd_code", "is_active"),
+        ("account_name", "email", "role_id", "state_lgd_code", "district_lgd_code", "is_active"),
+        ("role_id", "state_lgd_code", "district_lgd_code", "is_active"),
         ("password",), ("password",),
-        ("admin_id", "account_name", "email", "role_id", "district_lgd_code", "is_active"),
+        ("admin_id", "account_name", "email", "role_id", "state_lgd_code", "district_lgd_code", "is_active"),
         column_labels=(("email", "Username / email"), ("role_id", "Role")),
     ),
     "cohv_supervisor": Master(

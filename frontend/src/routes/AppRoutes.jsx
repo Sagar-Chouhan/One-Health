@@ -14,6 +14,13 @@ const DistrictTeam = lazy(() => import("../features/district-module/pages/Distri
 const DistrictApprovals = lazy(() => import("../features/district-module/pages/DistrictApprovals.jsx"));
 const DistrictReports = lazy(() => import("../features/district-module/pages/DistrictReports.jsx"));
 const DistrictResources = lazy(() => import("../features/district-module/pages/DistrictResources.jsx"));
+const StateRoutes = lazy(() => import("../features/state-module/StateRoutes.jsx"));
+const StateDashboard = lazy(() => import("../features/state-module/pages/StateDashboard.jsx"));
+const StateTeam = lazy(() => import("../features/state-module/pages/StateTeam.jsx"));
+const StateApprovals = lazy(() => import("../features/state-module/pages/StateApprovals.jsx"));
+const StateReports = lazy(() => import("../features/state-module/pages/StateReports.jsx"));
+const StateResources = lazy(() => import("../features/state-module/pages/StateResources.jsx"));
+const NohmRoutes = lazy(() => import("../features/nohm-module/NohmRoutes.jsx"));
 
 function RouteFallback() {
   return (
@@ -43,6 +50,20 @@ export default function AppRoutes() {
           <Route path="/district-approvals" element={<DistrictApprovals />} />
           <Route path="/district-reports" element={<DistrictReports />} />
           <Route path="/district-resources" element={<DistrictResources />} />
+        </Route>
+        <Route element={<StateRoutes />}>
+          <Route path="/state-dashboard" element={<StateDashboard />} />
+          <Route path="/state-team" element={<StateTeam />} />
+          <Route path="/state-approvals" element={<StateApprovals />} />
+          <Route path="/state-reports" element={<StateReports />} />
+          <Route path="/state-resources" element={<StateResources />} />
+        </Route>
+        <Route element={<NohmRoutes />}>
+          <Route path="/nohm-dashboard" element={<StateDashboard />} />
+          <Route path="/nohm-team" element={<StateTeam />} />
+          <Route path="/nohm-approvals" element={<StateApprovals />} />
+          <Route path="/nohm-reports" element={<StateReports />} />
+          <Route path="/nohm-resources" element={<StateResources />} />
         </Route>
         <Route path="/*" element={<CohvRoutes />} />
       </Routes>

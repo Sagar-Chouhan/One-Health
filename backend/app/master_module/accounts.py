@@ -41,19 +41,40 @@ def _values(db, data, *, creating):
     return values
 
 
-def _check_scope(db, account):
+def _check_scope(db, account, *, allow_super_admin=False):
     roles = reflect_table(db.get_bind().engine, "role_master")
     role = db.scalar(select(roles.c.role_code).where(
         roles.c.role_id == account["role_id"], roles.c.is_active,
     ).with_for_update(read=True))
-    if role not in {"DISTRICT_ADMIN", "SUPER_ADMIN"}:
-        raise HTTPException(422, "Select an active District Admin or Super Admin role.")
-    if role == "SUPER_ADMIN":
-        if not normalize_email(account["email"]):
+    if role is None:
+        raise HTTPException(422, "Select an active role.")
+    if role == "SUPER_ADMIN" and not allow_super_admin:
+        raise HTTPException(422, "Super Admin cannot be assigned from this account form.")
+    if role in {"SUPER_ADMIN", "NOHM_ADMIN"}:
+        if role == "SUPER_ADMIN" and not normalize_email(account["email"]):
             raise HTTPException(422, "Super Admin accounts require a valid email address as username.")
-        if account.get("district_lgd_code") is not None:
-            raise HTTPException(422, "District mapping applies to District Admin accounts.")
+        if account.get("state_lgd_code") is not None or account.get("district_lgd_code") is not None:
+            raise HTTPException(422, "Geographic mapping does not apply to national administrator accounts.")
         return role
+    if role == "STATE_ADMIN":
+        if account.get("district_lgd_code") is not None:
+            raise HTTPException(422, "District mapping applies only to District Admin accounts.")
+        if account.get("state_lgd_code") is None:
+            raise HTTPException(422, "Select a state for this State Admin account.")
+        active = db.scalar(text('''
+            SELECT state_lgd_code FROM public.state_master
+            WHERE state_lgd_code = :state AND is_active
+            FOR SHARE
+        '''), {'state': account['state_lgd_code']})
+        if active is None:
+            raise HTTPException(422, "Select an active state for this State Admin account.")
+        return role
+    if role != "DISTRICT_ADMIN":
+        if account.get("state_lgd_code") is not None or account.get("district_lgd_code") is not None:
+            raise HTTPException(422, "State and district mappings apply only to State and District Admin accounts.")
+        return role
+    if account.get("state_lgd_code") is not None:
+        raise HTTPException(422, "State mapping applies only to State Admin accounts.")
     if account.get("district_lgd_code") is None:
         raise HTTPException(422, "Select a district for this District Admin account.")
     active = db.scalar(text('''
@@ -83,7 +104,7 @@ def update_account(db, record_key, expected_updated_at, data, admin_id):
     check_version(row, expected_updated_at)
     values = _values(db, data, creating=False)
     merged = dict(row) | values
-    role = _check_scope(db, merged)
+    role = _check_scope(db, merged, allow_super_admin=row['role_id'] == merged['role_id'])
     if row[spec.key] == admin_id and (not merged['is_active'] or role != 'SUPER_ADMIN'):
         raise HTTPException(409, "You cannot deactivate or remove the Super Admin role from your own signed-in account.")
     changes = {key: value for key, value in values.items() if row[key] != value}
@@ -95,7 +116,7 @@ def update_account(db, record_key, expected_updated_at, data, admin_id):
         updated = dict(db.execute(update(table).where(where).values(
             **changes, updated_at=func.greatest(func.clock_timestamp(), table.c.updated_at + text("INTERVAL '1 microsecond'")),
         ).returning(table)).mappings().one())
-        if set(changes) & {'password_hash', 'email', 'role_id', 'district_lgd_code', 'is_active'}:
+        if set(changes) & {'password_hash', 'email', 'role_id', 'state_lgd_code', 'district_lgd_code', 'is_active'}:
             db.execute(text('''
                 UPDATE public.master_admin_session SET revoked_at = clock_timestamp()
                 WHERE admin_id = :admin_id AND revoked_at IS NULL

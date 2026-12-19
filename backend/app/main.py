@@ -38,6 +38,7 @@ def create_app(*, lifespan_handler=lifespan) -> FastAPI:
         return str(val)
 
 
+
     @app.exception_handler(RequestValidationError)
     async def validation_exception_handler(request: Request, exc: RequestValidationError):
         raw_errors = exc.errors()

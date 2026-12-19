@@ -251,7 +251,8 @@ export default function MasterRecordDialog({ master, action, working, error, onC
   const wideForm = ["volunteer_registration", "cohv_supervisor", "master_admin_account"].includes(master.name);
   const fields = creating ? master.create_fields : master.fields;
   const [validationError, setValidationError] = useState("");
-  const locked = (name) => name === "is_active" && record?.status_locked;
+  const superAdminRole = master.name === "master_admin_account" && record?.role_code === "SUPER_ADMIN";
+  const locked = (name) => (name === "is_active" && record?.status_locked) || (name === "role_id" && superAdminRole);
 
   useEffect(() => {
     const element = dialog.current;
@@ -325,18 +326,21 @@ export default function MasterRecordDialog({ master, action, working, error, onC
                   <label id={labelId} htmlFor={fieldId} className="cursor-pointer">
                     {fieldLabel}{field.required && <span className="ml-1 text-[#802b48]" aria-hidden="true">*</span>}
                   </label>
-                  <RecordInput
+                  {field.name === "role_id" && superAdminRole ? <input id={fieldId} className={inputStyle} value={record.role_name || "Super Administrator"} readOnly /> : <RecordInput
                     field={field}
                     value={record?.[field.name]}
                     disabled={locked(field.name)}
                     id={fieldId}
                     labelId={labelId}
                     onValueChange={() => setValidationError("")}
-                  />
+                  />}
                   {locked(field.name) && <span className="text-xs font-normal text-slate-500">Managed by OneHealth</span>}
                   {field.type === "password" && !creating && <span className="text-xs font-normal text-slate-500">Leave blank to keep the current password.</span>}
+                  {master.name === "master_admin_account" && field.name === "state_lgd_code" && (
+                    <span className="text-xs font-normal text-slate-500">Required for State Admin accounts; leave blank for other roles.</span>
+                  )}
                   {master.name === "master_admin_account" && field.name === "district_lgd_code" && (
-                    <span className="text-xs font-normal text-slate-500">Required for District Admin accounts.</span>
+                    <span className="text-xs font-normal text-slate-500">Required for District Admin accounts; leave blank for other roles.</span>
                   )}
                 </div>
               );

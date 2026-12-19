@@ -28,7 +28,7 @@ export function groupTeamLocations(profile, volunteers, metrics) {
     return state.districts.get(id);
   }
 
-  if (profile?.state) {
+  if (profile?.state && !profile.national) {
     const state = getState(profile.state);
     if (profile.district) getDistrict(state, profile.district);
   }
@@ -42,6 +42,29 @@ export function groupTeamLocations(profile, volunteers, metrics) {
   }
 
   return states;
+}
+
+export function getNationalMap(geoData) {
+  const aliases = new Map((geoData?.aliases?.states || []).map(({ original_name, name }) => [locationKey(original_name), name]));
+  return {
+    stateOutline: null,
+    districts: (geoData?.states || []).filter(({ geometry }) => geometry).map(({ properties, geometry }) => {
+      const name = aliases.get(locationKey(properties.n)) || properties.n;
+      return { id: locationKey(name), name, state: name, geometry };
+    }),
+  };
+}
+
+export function nationalTeamGroups(states) {
+  return new Map([...states.values()].map((state) => {
+    const groups = [...state.districts.values()];
+    return [state.id, {
+      id: state.id, name: state.name, state: state.name,
+      volunteers: groups.flatMap((group) => group.volunteers),
+      records: groups.reduce((sum, group) => sum + group.records, 0),
+      coordinates: null,
+    }];
+  }));
 }
 
 export function getStateMap(geoData, state, selectedDistrictId) {

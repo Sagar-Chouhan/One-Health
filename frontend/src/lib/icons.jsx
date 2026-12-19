@@ -1,6 +1,4 @@
-// All SVG icons used by the three pages, as one inline sprite. The markup is
-// copied verbatim from the HTML build (portal-shell.js + each page's <symbol>s)
-// so the shared CSS (svg.i) renders them exactly as before. Lucide icons (ISC).
+// Shared inline SVG icons for the React portal. Lucide icons (ISC).
 const ICONS = {
   search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
   logout: '<path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>',

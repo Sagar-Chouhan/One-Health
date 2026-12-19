@@ -29,8 +29,11 @@ def get_master_table(db, name):
     if name not in MASTERS:
         raise HTTPException(404, "Master table was not found.")
     table = reflect_table(db.get_bind().engine, name)
-    if name == ADMIN_MASTER and not {"district_lgd_code", "updated_at"}.issubset(table.c.keys()):
-        raise HTTPException(503, "Apply the master-admin district-scope migration before managing accounts.")
+    if name == ADMIN_MASTER and not {"state_lgd_code", "district_lgd_code", "updated_at"}.issubset(table.c.keys()):
+        reflect_table.cache_clear()
+        table = reflect_table(db.get_bind().engine, name)
+        if not {"state_lgd_code", "district_lgd_code", "updated_at"}.issubset(table.c.keys()):
+            raise HTTPException(503, "Apply the master-admin state-scope migration before managing accounts.")
     return MASTERS[name], table
 
 

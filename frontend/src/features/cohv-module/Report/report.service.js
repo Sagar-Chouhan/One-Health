@@ -9,6 +9,22 @@ const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct
 // Green header used across the COHV report PDFs (matches the reporting format).
 const GREEN = [21, 128, 61]; // #15803d
 
+function reportFilename(filename, area) {
+  const location = [area.district, area.state].filter(Boolean).join("-").replace(/[^\p{L}\p{N}-]+/gu, "-");
+  return location ? filename.replace(/(\.[^.]+)$/, `_${location}$1`) : filename;
+}
+
+function reportActor(data) {
+  const account = data.nohm || data.state || data.district;
+  return account
+    ? { name: account.account_name, district: account.district_name, state: account.state_name }
+    : data.supervisor || {};
+}
+
+function reportRole(data) {
+  return data.nohm ? "NOHM / NCDC" : data.state ? "State Nodal Officer" : data.district ? "District Nodal Officer" : "Supervisor";
+}
+
 // The module report types offered in the Reports page dropdown, per the
 // COHV reporting format document. "consolidated" keeps the existing summary.
 export const REPORT_OPTIONS = [
@@ -245,15 +261,15 @@ export const reportService = {
     doc.setFont("helvetica", "bold");
     doc.setFontSize(7.5);
     doc.setTextColor(71, 85, 105);
-    doc.text(supervisorInfo.roleLabel ? "District Nodal Officer Signature" : "Field Supervisor Signature", 14, signY + 14);
+    doc.text(supervisorInfo.roleLabel ? `${supervisorInfo.roleLabel} Signature` : "Field Supervisor Signature", 14, signY + 14);
     doc.setFont("helvetica", "normal");
     doc.text(`${name} · ${dept}`, 14, signY + 18);
 
     doc.line(130, signY + 10, 196, signY + 10);
     doc.setFont("helvetica", "bold");
-    doc.text("Authorized District Health Authority", 130, signY + 14);
+    doc.text(supervisorInfo.roleLabel === "NOHM / NCDC" ? "Authorized National Health Authority" : supervisorInfo.roleLabel === "State Nodal Officer" ? "Authorized State Health Authority" : "Authorized District Health Authority", 130, signY + 14);
     doc.setFont("helvetica", "normal");
-    doc.text(`${dist} District One Health Cell`, 130, signY + 18);
+    doc.text(dist ? `${dist} District One Health Cell` : `${state || "India"} · One Health`, 130, signY + 18);
 
     // 6. Footer
     doc.setFontSize(7);
@@ -263,14 +279,14 @@ export const reportService = {
 
     // 7. Save real PDF
     const filename = `OneHealth_Consolidated_Report_${fromDate || "All"}_${toDate || "All"}.pdf`;
-    doc.save(filename);
+    doc.save(reportFilename(filename, supervisorInfo));
   },
 
   /**
    * Trigger consolidated report Excel export (CSV format)
    */
   exportExcel(fromDate, toDate, supervisorInfo, summary) {
-    const { name, block, district: dist } = supervisorInfo;
+    const { name, block, district: dist, state } = supervisorInfo;
 
     const s = summary || {};
     const visits = s.total_visits ?? 0;
@@ -287,7 +303,7 @@ export const reportService = {
     const rows = [
       ["ONE HEALTH SURVEILLANCE CONSOLIDATED REPORT", "", "", "", ""],
       ["Period From", fromDate || "All", "Period To", toDate || "All", ""],
-      [supervisorInfo.roleLabel || "Supervisor", name, "Area", [block, dist].filter(Boolean).join(", "), ""],
+      [supervisorInfo.roleLabel || "Supervisor", name, "Area", [block, dist, state].filter(Boolean).join(", "), ""],
       ["Generated On", new Date().toLocaleString("en-IN"), "", "", ""],
       [],
       ["Metric / Indicator", "Target", "Achieved", "Pending Verification", "Unit"],
@@ -305,7 +321,7 @@ export const reportService = {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `OneHealth_Consolidated_Data_${fromDate || "All"}_${toDate || "All"}.csv`;
+    a.download = reportFilename(`OneHealth_Consolidated_Data_${fromDate || "All"}_${toDate || "All"}.csv`, supervisorInfo);
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -330,8 +346,9 @@ export const reportService = {
    */
   exportModulePdf(data) {
     const genDate = new Date().toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
-    const sup = data.district ? { name: data.district.account_name, district: data.district.district_name, state: data.district.state_name } : data.supervisor || {};
+    const sup = reportActor(data);
     const period = data.period || {};
+    const roleLabel = reportRole(data);
 
     const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
     const pageW = doc.internal.pageSize.getWidth();
@@ -353,7 +370,7 @@ export const reportService = {
     doc.setFont("helvetica", "normal");
     const periodTxt = `${period.from || "All"} to ${period.to || "All"}`;
     doc.text(
-      `${data.district ? "District Nodal Officer" : "Supervisor"}: ${sup.name || "—"}${sup.department ? " (" + sup.department + ")" : ""}   |   ` +
+      `${roleLabel}: ${sup.name || "—"}${sup.department ? " (" + sup.department + ")" : ""}   |   ` +
         `Area: ${[sup.block, sup.district, sup.state].filter(Boolean).join(", ") || "—"}   |   ` +
         `Period: ${periodTxt}   |   Generated: ${genDate}`,
       12,
@@ -439,18 +456,19 @@ export const reportService = {
     }
 
     const fname = `COHV_${data.report_type}_${period.from || "All"}_${period.to || "All"}.pdf`;
-    doc.save(fname);
+    doc.save(reportFilename(fname, sup));
   },
 
   /**
    * Generate a per-module report Excel (CSV) with the same two-block layout.
    */
   exportModuleExcel(data) {
-    const sup = data.district ? { name: data.district.account_name, district: data.district.district_name, state: data.district.state_name } : data.supervisor || {};
+    const sup = reportActor(data);
     const period = data.period || {};
+    const roleLabel = reportRole(data);
     const rows = [];
     rows.push([`COHV REPORT - ${data.title}`]);
-    rows.push([data.district ? "District Nodal Officer" : "Supervisor", sup.name || "", "Department", sup.department || ""]);
+    rows.push([roleLabel, sup.name || "", "Department", sup.department || ""]);
     rows.push(["Area", [sup.block, sup.district, sup.state].filter(Boolean).join(", ")]);
     rows.push(["Period From", period.from || "All", "Period To", period.to || "All"]);
     rows.push(["Generated On", new Date().toLocaleString("en-IN")]);
@@ -467,6 +485,6 @@ export const reportService = {
     rows.push(data.columns || []);
     (data.rows || []).forEach((r) => rows.push(r));
 
-    csvDownload(rows, `COHV_${data.report_type}_${period.from || "All"}_${period.to || "All"}.csv`);
+    csvDownload(rows, reportFilename(`COHV_${data.report_type}_${period.from || "All"}_${period.to || "All"}.csv`, sup));
   },
 };

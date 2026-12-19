@@ -185,8 +185,11 @@ def _form_field_by_name(name, table, key, reference_fields, *, creating=False):
             field["label"] = "Username / email"
         elif key == "role_id":
             field["choices"] = [choice for choice in field["choices"]
-                                if choice["role_code"] in {"DISTRICT_ADMIN", "SUPER_ADMIN"}]
+                                if choice["role_code"] != "SUPER_ADMIN"]
+        elif key == "state_lgd_code":
+            field["label"] = "Assigned state (State Admin)"
         elif key == "district_lgd_code":
+            field["label"] = "Assigned district (District Admin)"
             states = {choice["value"]: choice["label"] for choice in reference_fields["state_lgd_code"]["choices"]}
             field["depends_on"] = []
             field["choices"] = [

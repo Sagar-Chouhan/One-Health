@@ -14,7 +14,7 @@ export function normalizeStories(response) {
     level: story.level || 'block',
     title: story.title,
     desc: story.situation ? `${story.situation} ${story.action_taken || ''}` : story.one_health_issue || '',
-    loc: story.location_text || '',
+    loc: [...new Set([story.location_text, story.district_name, story.state_name].filter(Boolean))].join(', '),
     by: story.volunteer_name || 'Volunteer',
     date: story.story_date || '',
     cover: (story.attachments || []).find((item) => item.file_kind === 'IMAGE')?.file_url || '/assets/img/india-cows-path.jpg',

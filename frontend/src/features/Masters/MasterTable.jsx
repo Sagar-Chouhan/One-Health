@@ -121,7 +121,7 @@ export default function MasterTable({ master, onAccessError, onCatalogChange }) 
       }
       setAction(null);
       setNotice({ create: "Master record created.", delete: "Master record deleted.", edit: "Master record saved." }[mode]);
-      if (master.name === "sector_master" && mode !== "edit") onCatalogChange();
+      if (master.name === "role_master" || (master.name === "sector_master" && mode !== "edit")) await onCatalogChange();
       reload();
     } catch (error) {
       if (!onAccessError(error)) setEditError(error.message);

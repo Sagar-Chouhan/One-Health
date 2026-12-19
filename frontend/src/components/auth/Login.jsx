@@ -32,7 +32,6 @@ const MINISTRIES = [
 ];
 
 const DEMO_ACCOUNTS = {
-  "admin@onehealth.in": { password: "nohm@oh2026", role: "super" },
   "mohfw@onehealth.in": { password: "mohfw@oh2026", role: "ministry", ministry: "mohfw" },
   "dahd@onehealth.in": { password: "dahd@oh2026", role: "ministry", ministry: "dahd" },
   "forest@onehealth.in": { password: "forest@oh2026", role: "ministry", ministry: "forest" },
@@ -260,14 +259,19 @@ export default function Login() {
 
   const selectRole = (nextRole) => {
     setRole(nextRole);
-    if (nextRole === "super") {
-      window.location.assign(`${import.meta.env.BASE_URL}DummyModule/login-web.html`);
-    }
   };
 
   useEffect(() => {
+    if (session?.role === "super" && session?.adminId) {
+      navigate("/nohm-dashboard", { replace: true });
+      return;
+    }
     if (session?.role === "supervisor" && session?.supId) {
       navigate("/supervisor-dashboard", { replace: true });
+      return;
+    }
+    if (session?.role === "state" && session?.adminId) {
+      navigate("/state-dashboard", { replace: true });
       return;
     }
     if (session?.role === "district" && session?.adminId) navigate("/district-dashboard", { replace: true });
@@ -341,6 +345,31 @@ export default function Login() {
           token: response.access_token, expiresIn: response.expires_in,
         });
         navigate("/district-dashboard");
+        return;
+      }
+      if (role === "state") {
+        if (!email.trim() || !password) throw new Error("Please enter your username and password.");
+        const response = await apiPost("/api/auth/state/login", { username: email.trim(), password });
+        const account = response.state;
+        setSession({
+          role: "state", roleName: "State Nodal Officer", adminId: account.admin_id,
+          roleId: account.role_id, user: account.email, name: account.account_name,
+          title: account.account_name, state: account.state_name, stateLgdCode: account.state_lgd_code,
+          token: response.access_token, expiresIn: response.expires_in,
+        });
+        navigate("/state-dashboard");
+        return;
+      }
+      if (role === "super") {
+        if (!email.trim() || !password) throw new Error("Please enter your username and password.");
+        const response = await apiPost("/api/auth/nohm/login", { username: email.trim(), password });
+        const account = response.nohm;
+        setSession({
+          role: "super", roleName: "NOHM / NCDC", adminId: account.admin_id,
+          roleId: account.role_id, user: account.email, name: account.account_name,
+          title: account.account_name, token: response.access_token, expiresIn: response.expires_in,
+        });
+        navigate("/nohm-dashboard");
         return;
       }
       const account = DEMO_ACCOUNTS[email.trim().toLowerCase()];

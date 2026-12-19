@@ -1,31 +1,8 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { cpSync } from "node:fs";
-import { resolve } from "node:path";
-import { fileURLToPath } from "node:url";
-
-// Serve the existing DummyModule folder in dev and copy it unchanged into the build.
-function dummyModulePortal() {
-  const sourceDir = fileURLToPath(new URL("./src/features/DummyModule", import.meta.url));
-
-  return {
-    name: "dummy-module-portal",
-    configureServer(server) {
-      server.middlewares.use((req, _res, next) => {
-        if (req.url?.startsWith("/DummyModule/")) {
-          req.url = req.url.replace("/DummyModule/", "/src/features/DummyModule/");
-        }
-        next();
-      });
-    },
-    writeBundle(outputOptions) {
-      cpSync(sourceDir, resolve(outputOptions.dir, "DummyModule"), { recursive: true });
-    },
-  };
-}
 
 export default defineConfig({
-  plugins: [react(), dummyModulePortal()],
+  plugins: [react()],
 
   server: {
     host: "0.0.0.0",

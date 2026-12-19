@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useOutletContext, useSearchParams } from "react-router-dom";
 import { ShellTop, ShellBottom } from "../../../../shell/Shell.jsx";
 import { useToast } from "../../../../shell/ToastContext.jsx";
 import { useSelector } from "react-redux";
@@ -11,6 +11,7 @@ import { resourceService } from "../services/resource.service.js";
 import PublicAdvisoriesTab from "../components/PublicAdvisoriesTab.jsx";
 import FieldMaterialsTab from "../components/FieldMaterialsTab.jsx";
 import SuccessStoriesTab from "../components/SuccessStoriesTab.jsx";
+import StateFilter from "../../../nohm-module/StateFilter.jsx";
 
 const MAIN_TABS = [
   { key: "advisories", label: "Public advisories" },
@@ -18,7 +19,8 @@ const MAIN_TABS = [
   { key: "stories", label: "Success stories" },
 ];
 
-export default function ResourcePage({ district = false }) {
+export default function ResourcePage({ district = false, state = false, nohm = false }) {
+  const account = useOutletContext();
   const [searchParams, setSearchParams] = useSearchParams();
   const toast = useToast();
   const session = useSelector(selectSession);
@@ -36,8 +38,15 @@ export default function ResourcePage({ district = false }) {
   const [materials, setMaterials] = useState(() => resourceService.getMaterials());
   const [localStories, setLocalStories] = useState(readStoredStories);
   const storyPage = Math.max(1, Number(searchParams.get("page")) || 1);
-  const storiesQuery = useApiQuery(district ? "/api/district/me/stories" : "/api/success-stories/all", district ? { page: storyPage, page_size: 12 } : {}, { auth: district, skip: activeTab !== "stories" });
-  const stories = useMemo(() => [...(district ? [] : localStories), ...normalizeStories(storiesQuery.data)], [district, localStories, storiesQuery.data]);
+  const scopedPortal = district || state || nohm;
+  const mode = nohm ? "nohm" : state ? "state" : district ? "district" : "supervisor";
+  const storiesPath = scopedPortal ? `/api/${mode}/me/stories` : "/api/success-stories/all";
+  const storiesQuery = useApiQuery(storiesPath, scopedPortal ? {
+    page: storyPage, page_size: 12,
+    ...(nohm && account?.state_lgd_code ? { state_lgd_code: account.state_lgd_code } : {}),
+    ...(nohm && account?.district_lgd_code ? { district_lgd_code: account.district_lgd_code } : {}),
+  } : {}, { auth: scopedPortal, skip: activeTab !== "stories" });
+  const stories = useMemo(() => [...(scopedPortal ? [] : localStories), ...normalizeStories(storiesQuery.data)], [scopedPortal, localStories, storiesQuery.data]);
 
   const handleAddResource = (newResource) => {
     const updated = resourceService.addMaterial(newResource);
@@ -65,11 +74,12 @@ export default function ResourcePage({ district = false }) {
 
   return (
     <>
-      <ShellTop mode={district ? "district" : "supervisor"} active="resources" />
+      <ShellTop mode={mode} active="resources" />
 
       {/* Main Shell matching prototype .r-shell */}
       <main id="main" className="w-full min-h-[calc(100vh-140px)] bg-[#f7f3f0] py-3.5 px-4 md:px-8">
         <div className="max-w-7xl mx-auto">
+          {nohm && <StateFilter />}
           {/* Top Pill Toggle — Three sections */}
           <div
             className="flex gap-1.5 bg-white p-1.5 rounded-full border border-[#e2dad5] shadow-xs w-fit mb-3.5"
@@ -123,13 +133,13 @@ export default function ResourcePage({ district = false }) {
               onDeleteStory={handleDeleteStory}
               session={session}
             />}
-            {district && storiesQuery.data?.total > 12 && <div className="district-pagination"><button className="fbtn" disabled={storyPage <= 1 || storiesQuery.isFetching} onClick={() => setSearchParams({ tab: "stories", page: String(storyPage - 1) })}>Previous</button><span>Page {storyPage} of {Math.ceil(storiesQuery.data.total / 12)}</span><button className="fbtn" disabled={storyPage * 12 >= storiesQuery.data.total || storiesQuery.isFetching} onClick={() => setSearchParams({ tab: "stories", page: String(storyPage + 1) })}>Next</button></div>}
+            {scopedPortal && storiesQuery.data?.total > 12 && <div className="district-pagination"><button className="fbtn" disabled={storyPage <= 1 || storiesQuery.isFetching} onClick={() => setSearchParams({ tab: "stories", page: String(storyPage - 1) })}>Previous</button><span>Page {storyPage} of {Math.ceil(storiesQuery.data.total / 12)}</span><button className="fbtn" disabled={storyPage * 12 >= storiesQuery.data.total || storiesQuery.isFetching} onClick={() => setSearchParams({ tab: "stories", page: String(storyPage + 1) })}>Next</button></div>}
             </>
           )}
         </div>
       </main>
 
-      <ShellBottom mode={district ? "district" : "supervisor"} />
+      <ShellBottom mode={mode} />
     </>
   );
 }
