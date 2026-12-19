@@ -1,80 +1,58 @@
-import { clearSession, getSession } from "./session.js";
+import { api, API_TAGS, getRequestArgs, queryTags } from '../store/api.js';
+import { store } from '../store/store.js';
+import { httpRequest } from './http.js';
 
-const BASE = import.meta.env.VITE_API_BASE || "";
+// Master administration uses its own explicit token and bypasses supervisor auth.
+export const requestJson = httpRequest;
 
-function apiUrl(path, params) {
-  const base = BASE || (typeof window !== "undefined" ? window.location.origin : "http://localhost:8000");
-  const url = new URL(String(path).replace(/^\/+/, ""), `${base.replace(/\/+$/, "")}/`);
-  if (params) {
-    for (const [key, value] of Object.entries(params)) {
-      if (value !== undefined && value !== null && value !== "") url.searchParams.set(key, value);
-    }
-  }
-  return url;
+export function clearApiCache(pathPrefix) {
+  store.dispatch(api.util.invalidateTags(pathPrefix ? queryTags(pathPrefix) : API_TAGS));
 }
 
-async function toError(res) {
-  let detail;
-  try {
-    const body = await res.json();
-    detail = body && body.detail;
-  } catch {
-    // Some error responses do not contain JSON.
-  }
-
-  // 401: Token or session expired (e.g. after 2 days)
-  if (res.status === 401) {
-    clearSession();
-    if (typeof window !== "undefined" && window.location.pathname !== "/") {
-      window.location.href = "/";
-    }
-  }
-
-  const error = new Error(typeof detail === "string" ? detail : res.statusText || "Request failed");
-  error.status = res.status;
-  error.detail = detail;
-  return error;
+function asError(error) {
+  return Object.assign(new Error(error.message || 'Request failed'), error);
 }
 
-export async function apiGet(path, params) {
-  const res = await fetch(apiUrl(path, params));
-  if (!res.ok) throw await toError(res);
-  return res.json();
-}
-
-export async function apiPost(path, body) {
-  const res = await fetch(apiUrl(path), {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
+function abortable(promise, signal) {
+  if (!signal) return promise;
+  return new Promise((resolve, reject) => {
+    const abort = () => reject(new DOMException('Request aborted', 'AbortError'));
+    if (signal.aborted) { abort(); return; }
+    signal.addEventListener('abort', abort, { once: true });
+    promise.then(resolve, reject).finally(() => signal.removeEventListener('abort', abort));
   });
-  if (!res.ok) throw await toError(res);
-  return res.json();
 }
 
-function authHeaders(extra = {}) {
-  let token = "";
-  try {
-    const session = getSession();
-    token = session?.token || localStorage.getItem("oh_token") || sessionStorage.getItem("oh_token") || "";
-  } catch {
-    // Storage is optional.
+async function get(path, params, options = {}, auth = false) {
+  if (options.signal?.aborted) throw new DOMException('Request aborted', 'AbortError');
+  const request = store.dispatch(api.endpoints.getRequest.initiate(getRequestArgs(path, params, auth), {
+    subscribe: false,
+    forceRefetch: options.noCache || options.ttl === 0 ? true : (options.ttl === undefined ? 30 : options.ttl / 1000),
+  }));
+  try { return await abortable(request.unwrap(), options.signal); }
+  catch (error) {
+    if (error.name === 'AbortError') throw error;
+    throw asError(error);
   }
-  return token ? { ...extra, Authorization: `Bearer ${token}` } : extra;
 }
 
-export async function apiAuthGet(path, params) {
-  const res = await fetch(apiUrl(path, params), { headers: authHeaders() });
-  if (!res.ok) throw await toError(res);
-  return res.json();
+export const apiGet = (path, params, options) => get(path, params, options);
+export const apiAuthGet = (path, params, options) => get(path, params, options, true);
+
+async function mutate(method, auth, path, body, options = {}) {
+  if (options.signal?.aborted) throw new DOMException('Request aborted', 'AbortError');
+  const request = store.dispatch(api.endpoints.mutateRequest.initiate({ method, auth, path, body }, { track: false }));
+  const abort = () => request.abort();
+  options.signal?.addEventListener('abort', abort, { once: true });
+  try { return await request.unwrap(); }
+  catch (error) { throw asError(error); }
+  finally { options.signal?.removeEventListener('abort', abort); }
 }
 
-export async function apiAuthPost(path, body) {
-  const res = await fetch(apiUrl(path), {
-    method: "POST",
-    headers: authHeaders({ "Content-Type": "application/json" }),
-    body: JSON.stringify(body),
-  });
-  if (!res.ok) throw await toError(res);
-  return res.json();
-}
+export const apiPost = (path, body, options) => mutate('POST', false, path, body, options);
+export const apiPut = (path, body, options) => mutate('PUT', false, path, body, options);
+export const apiDelete = (path, options) => mutate('DELETE', false, path, undefined, options);
+export const apiAuthPost = (path, body, options) => mutate('POST', true, path, body, options);
+export const apiAuthPut = (path, body, options) => mutate('PUT', true, path, body, options);
+export const apiAuthPatch = (path, body, options) => mutate('PATCH', true, path, body, options);
+export const apiAuthDelete = (path, options) => mutate('DELETE', true, path, undefined, options);

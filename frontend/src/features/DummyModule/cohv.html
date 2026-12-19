@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard — COHV Supervisors &amp; Volunteers · SETU</title>
+<script>
+try { var s = JSON.parse(sessionStorage.getItem('oh_session') || '{}'); if (s && s.role === 'supervisor') location.replace('dashboard.html'); } catch (e) {}
+</script>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="alternate icon" href="assets/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/portal.css?v=13">
+<link rel="stylesheet" href="assets/data-page.css?v=6">
+<link rel="stylesheet" href="assets/surveillance-page.css?v=3">
+<style>
+.cohv-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.cohv-card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px 20px;box-shadow:0 1px 2px rgba(31,42,68,.04)}
+.cohv-card.wide{grid-column:1/-1}
+.cohv-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.cohv-h h3{margin:0;font-size:1.0625rem;font-weight:700;color:var(--ink)}
+.cohv-h span{font-size:.8125rem;color:var(--ink-600)}
+.cohv-plot{width:100%;height:300px}
+.cohv-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.cohv-search{height:36px;padding:0 12px;border:1px solid var(--line);border-radius:6px;font-size:.875rem;min-width:240px;color:var(--ink)}
+.cohv-tbl-wrap{overflow-x:auto}
+.cohv-tbl{width:100%;border-collapse:collapse;font-size:.875rem}
+.cohv-tbl th,.cohv-tbl td{padding:10px 12px;border-bottom:1px solid var(--line-2);text-align:left;vertical-align:middle}
+.cohv-tbl th{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--ink-600);background:var(--page)}
+.cohv-tbl tbody tr:hover{background:#faf8f9}
+.cohv-pill{display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border-radius:999px;font-size:.75rem;font-weight:600;background:#f3f4f6;color:var(--ink-700)}
+.cohv-pill i{width:7px;height:7px;border-radius:50%;background:var(--c,var(--rose))}
+.cohv-btn{height:30px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--rose-deep);font-size:.75rem;font-weight:600;cursor:pointer}
+.cohv-btn:hover{border-color:var(--rose-deep);background:#fdf5f7}
+.cohv-subrow td{background:#f8fafc;padding:12px 16px}
+.cohv-subtbl{width:100%;border-collapse:collapse;font-size:.8125rem;background:#fff;border:1px solid var(--line-2);border-radius:6px}
+.cohv-subtbl th,.cohv-subtbl td{padding:7px 10px;border-bottom:1px solid var(--line-2);text-align:left}
+.cohv-subtbl th{background:#f1f5f9;font-size:.6875rem}
+.cohv-num{text-align:right !important;font-variant-numeric:tabular-nums}
+@media (max-width:899px){.cohv-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="shell-top" data-active="cohv"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-usercheck" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></symbol>
+  <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+</svg>
+
+<main id="main">
+  <section class="band">
+    <div class="wrap band-slim">
+      <div class="band-top">
+        <ol class="crumb" aria-label="Breadcrumb">
+          <li><a href="dashboard.html" aria-label="Home"><svg class="i"><use href="#i-home"/></svg></a></li>
+          <li aria-hidden="true"><svg class="i"><use href="#i-chev"/></svg></li>
+          <li aria-current="page">Dashboard</li>
+        </ol>
+        <span class="stamp"><svg class="i"><use href="#i-clock"/></svg>Last updated: 01 Oct 2026, 10:30 IST</span>
+      </div>
+      <div class="band-main">
+        <div>
+          <h1 id="cohv-title">COHV Supervisor &amp; Volunteer Dashboard <span class="hi">समुदाय-आधारित निगरानी डैशबोर्ड</span></h1>
+        </div>
+      </div>
+
+      <form class="fpanel" id="fform" aria-label="Filter COHV data">
+        <div class="fgrid wide" id="fgrid"></div>
+      </form>
+    </div>
+  </section>
+
+  <div class="wrap content">
+    <p class="showing" role="status"><svg class="i"><use href="#i-info"/></svg><span id="showing"></span></p>
+    <section class="kpis" id="kpis" aria-label="Key figures"></section>
+
+    <div class="cohv-grid">
+      <article class="cohv-card">
+        <div class="cohv-h"><h3>Reports by Form Type</h3><span>6 volunteer reporting forms</span></div>
+        <div class="cohv-plot" id="chart-forms"></div>
+      </article>
+      <article class="cohv-card">
+        <div class="cohv-h"><h3>Supervisors, Volunteers &amp; Reports by Department</h3><span>6 COHV departments</span></div>
+        <div class="cohv-plot" id="chart-depts"></div>
+      </article>
+      <article class="cohv-card wide">
+        <div class="cohv-h"><h3>Weekly Volunteer Submissions</h3><span>Last 12 weeks across selected scope</span></div>
+        <div class="cohv-plot" id="chart-trend" style="height:260px"></div>
+      </article>
+      <article class="cohv-card wide">
+        <div class="cohv-h">
+          <h3>Supervisor &amp; Volunteer Breakdown</h3>
+          <span id="tbl-count"></span>
+        </div>
+        <div class="cohv-tools">
+          <input class="cohv-search" id="sup-search" type="search" placeholder="Search supervisor, block, or volunteer…" aria-label="Search supervisor or volunteer">
+        </div>
+        <div class="cohv-tbl-wrap">
+          <table class="cohv-tbl">
+            <thead>
+              <tr>
+                <th>Supervisor</th>
+                <th>Department</th>
+                <th>Jurisdiction</th>
+                <th class="cohv-num">Volunteers</th>
+                <th class="cohv-num">Forms Filled</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="sup-rows"></tbody>
+          </table>
+        </div>
+      </article>
+    </div>
+  </div>
+</main>
+
+<div id="shell-bottom"></div>
+
+<script src="assets/portal-shell.js?v=20"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.0/echarts.min.js"></script>
+<script src="assets/cohv-data.js?v=1"></script>
+<script src="assets/cohv-page.js?v=1"></script>
+</body>
+</html>

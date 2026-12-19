@@ -63,10 +63,13 @@ export function IconSprite() {
   );
 }
 
-export function Icon({ name, className = "i", ...rest }) {
-  const fullClassName = className ? (className.split(" ").includes("i") ? className : `i ${className}`) : "i";
+export function Icon({ name, className = "", ...rest }) {
+  const hasWidth = className && /\bw-\S+/.test(className);
+  const hasHeight = className && /\bh-\S+/.test(className);
+  const sizeClasses = `${hasWidth ? "" : "w-[18px]"} ${hasHeight ? "" : "h-[18px]"}`.trim();
+  const fullClassName = `i inline-block align-middle shrink-0 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round] ${sizeClasses} ${className || ""}`.trim();
   return (
-    <svg className={fullClassName} {...rest}>
+    <svg className={fullClassName} aria-hidden="true" {...rest}>
       <use href={`#i-${name}`} />
     </svg>
   );

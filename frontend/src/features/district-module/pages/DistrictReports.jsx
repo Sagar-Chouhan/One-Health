@@ -1,0 +1,76 @@
+import { useState } from "react";
+import { useOutletContext, useSearchParams } from "react-router-dom";
+import { useApiQuery } from "../../../store/api.js";
+import { apiAuthGet } from "../../../lib/api.js";
+import { districtProfile } from "../api.js";
+import DistrictPage from "../components/DistrictPage.jsx";
+import DistrictTable, { Status } from "../components/DistrictTable.jsx";
+import ReportTabs from "../../cohv-module/Report/components/ReportTabs.jsx";
+import ConsolidatedReportsTab from "../../cohv-module/Report/components/ConsolidatedReportsTab.jsx";
+import { reportService } from "../../cohv-module/Report/report.service.js";
+import "../../cohv-module/Report/report.css";
+
+function initialDates() {
+  const to = new Date();
+  const from = new Date(to.getFullYear(), to.getMonth(), to.getDate() - 29);
+  const format = (date) => [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
+  return { from: format(from), to: format(to) };
+}
+
+export default function DistrictReports() {
+  const account = useOutletContext();
+  const [params, setParams] = useSearchParams();
+  const activeTab = ["referrals", "data-quality"].includes(params.get("tab")) ? params.get("tab") : "consolidated";
+  const [dates, setDates] = useState(initialDates);
+  const [type, setType] = useState("consolidated");
+  const [searched, setSearched] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const page = Math.max(1, Number(params.get("page")) || 1);
+  const referrals = useApiQuery("/api/district/me/reports/referral", {}, { auth: true, skip: activeTab !== "referrals" });
+  const quality = useApiQuery("/api/district/me/verifications", { page, page_size: 25 }, { auth: true, skip: activeTab !== "data-quality" });
+  const change = (setValue, value) => { setValue(value); setSearched(null); setError(""); };
+  const search = async () => {
+    if (busy) return;
+    if (!dates.from || !dates.to || dates.from > dates.to) { setError("Select a valid From and To date range."); return; }
+    setBusy(true); setError(""); setSearched(null);
+    try {
+      const data = await apiAuthGet(type === "consolidated" ? "/api/district/me/summary" : `/api/district/me/reports/${type}`,
+        { from_date: dates.from, to_date: dates.to }, { noCache: true });
+      setSearched({ reportType: type, fromDate: dates.from, toDate: dates.to, data });
+    } catch (reason) { setError(reason.message || "Unable to prepare report."); }
+    finally { setBusy(false); }
+  };
+  const exportReport = (format) => {
+    if (!searched || busy) return;
+    try {
+      if (searched.reportType === "consolidated") {
+        reportService[format === "pdf" ? "exportPdf" : "exportExcel"](searched.fromDate, searched.toDate, districtProfile(account), searched.data);
+      } else reportService[format === "pdf" ? "exportModulePdf" : "exportModuleExcel"](searched.data);
+    } catch (reason) { setError(reason.message || "Report export failed."); }
+  };
+  const referralRows = (referrals.data?.rows || []).map((row, index) => ({ id: index, values: row }));
+  const qualityColumns = [
+    { key: "record_code", label: "Record ID" }, { key: "volunteer_name", label: "Volunteer" },
+    { key: "record_type", label: "Record type", render: (row) => row.record_type.replaceAll("_", " ") },
+    { key: "record_date", label: "Date" }, { key: "verification_status", label: "Review status", render: (row) => <Status value={row.verification_status} /> },
+  ];
+  const setPage = (value) => setParams({ tab: activeTab, page: String(value) });
+  return <DistrictPage title="Reports" active="district-reports">
+    <ReportTabs activeTab={activeTab} onChange={(tab) => setParams({ tab })} />
+    {error && <p className="district-error" role="alert">{error}</p>}
+    {busy && <p className="district-report-notice" role="status">Preparing district report…</p>}
+    {activeTab === "consolidated" && <ConsolidatedReportsTab working={busy} reportType={type} setReportType={(value) => change(setType, value)}
+      fromDate={dates.from} toDate={dates.to} setFromDate={(value) => change(setDates, { ...dates, from: value })} setToDate={(value) => change(setDates, { ...dates, to: value })}
+      searched={searched} dateSummary={`${dates.from} to ${dates.to} · ${account.district_name}`} onSearch={search}
+      onReset={() => { setDates(initialDates()); setType("consolidated"); setSearched(null); setError(""); }}
+      onExportPdf={() => exportReport("pdf")} onExportExcel={() => exportReport("csv")} />}
+    {activeTab === "referrals" && <><p className="district-report-notice">Referral records and follow-up status across your district.</p>
+      <DistrictTable columns={(referrals.data?.columns || []).map((label, index) => ({ key: String(index), label, render: (row) => row.values[index] || "—" }))}
+        rows={referralRows.slice((page - 1) * 25, page * 25)} rowKey={(row) => row.id} loading={referrals.isFetching} error={referrals.error} onRetry={referrals.refetch}
+        page={page} total={referralRows.length} onPage={setPage} /></>}
+    {activeTab === "data-quality" && <><p className="district-report-notice">Verification status of records submitted by volunteers in your district.</p>
+      <DistrictTable columns={qualityColumns} rows={quality.currentData?.data || []} rowKey={(row) => `${row.record_type}-${row.record_id}`}
+        loading={quality.isFetching} error={quality.error} onRetry={quality.refetch} page={page} total={quality.currentData?.total || 0} onPage={setPage} /></>}
+  </DistrictPage>;
+}

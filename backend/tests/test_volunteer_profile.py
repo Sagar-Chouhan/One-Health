@@ -3,7 +3,7 @@ from fastapi.testclient import TestClient
 
 from app.main import app
 from app.database.session import get_db
-from app.modules.auth.dependencies import get_current_volunteer_id
+from app.auth.dependencies import get_current_volunteer_id
 
 
 SAMPLE_PROFILE = {
@@ -58,7 +58,7 @@ SAMPLE_PROFILE = {
 
 
 def test_get_volunteer_by_id_endpoint(monkeypatch):
-    from app.modules.volunteers import router
+    from app.cohv_module.volunteers import router
 
     monkeypatch.setattr(
         router,
@@ -86,7 +86,7 @@ def test_get_volunteer_by_id_404(monkeypatch):
 
 
 def test_get_volunteer_profile_by_query_code(monkeypatch):
-    from app.modules.volunteers import router
+    from app.cohv_module.volunteers import router
 
     monkeypatch.setattr(
         router,
@@ -108,7 +108,7 @@ def test_get_volunteer_profile_missing_params():
 
 
 def test_get_volunteer_profile_me_endpoint(monkeypatch):
-    from app.modules.volunteers import router
+    from app.cohv_module.volunteers import router
 
     app.dependency_overrides[get_current_volunteer_id] = lambda: 101
     try:
@@ -128,7 +128,7 @@ def test_get_volunteer_profile_me_endpoint(monkeypatch):
 
 
 def test_get_login_history_endpoints(monkeypatch):
-    from app.modules.volunteers import service
+    from app.cohv_module.volunteers import service
 
     mock_history = [
         {
@@ -177,7 +177,7 @@ def test_get_login_history_endpoints(monkeypatch):
 
 
 def test_edit_volunteer_profile_endpoint(monkeypatch):
-    from app.modules.volunteers import service
+    from app.cohv_module.volunteers import service
 
     updated = {**SAMPLE_PROFILE, "volunteer_name": "Sita Sharma"}
     monkeypatch.setattr(
@@ -204,7 +204,7 @@ def test_edit_volunteer_profile_endpoint(monkeypatch):
 
 
 def test_edit_volunteer_profile_multipart(monkeypatch):
-    from app.modules.volunteers import service
+    from app.cohv_module.volunteers import service
 
     captured = {}
     def mock_edit(db, volunteer_id, data, photo=None):
@@ -252,7 +252,7 @@ def test_edit_volunteer_profile_multipart(monkeypatch):
 
 
 def test_volunteer_summary_endpoints(monkeypatch):
-    from app.modules.volunteers import service
+    from app.cohv_module.volunteers import service
 
     mock_summary = {
         "volunteer_id": 101,
@@ -324,7 +324,7 @@ def test_volunteer_summary_endpoints(monkeypatch):
 
 
 def test_auth_login_with_identifier(monkeypatch):
-    from app.modules.auth import service
+    from app.auth import service
 
     mock_resp = {
         "access_token": "mock-token-xyz",
@@ -352,5 +352,37 @@ def test_auth_login_with_identifier(monkeypatch):
     assert data["volunteer"]["volunteer_id"] == 50
 
 
+def test_expired_token_returns_401():
+    from datetime import datetime, timezone, timedelta
+    import jwt
+    from app.core.security import get_signing_key, JWT_ALGORITHM
 
+    # Create an expired token (expired 3 days ago)
+    past = datetime.now(timezone.utc) - timedelta(days=3)
+    payload = {
+        "sub": "37",
+        "code": "COHV-26-0007",
+        "role": "COHV",
+        "jti": "expired-jti-test",
+        "iat": past - timedelta(hours=1),
+        "exp": past,
+    }
+    expired_token = jwt.encode(payload, get_signing_key(), algorithm=JWT_ALGORITHM)
 
+    client = TestClient(app)
+    headers = {"Authorization": f"Bearer {expired_token}"}
+
+    # Test GET /api/volunteers/profile with expired token
+    r1 = client.get("/api/volunteers/profile", headers=headers)
+    assert r1.status_code == 401
+    assert "Session expired" in r1.json()["detail"]
+
+    # Test PUT /api/volunteers/profile with expired token
+    r2 = client.put("/api/volunteers/profile", headers=headers, json={"volunteer_name": "Mayank"})
+    assert r2.status_code == 401
+    assert "Session expired" in r2.json()["detail"]
+
+    # Test GET /api/volunteers/login-history with expired token
+    r3 = client.get("/api/volunteers/login-history", headers=headers)
+    assert r3.status_code == 401
+    assert "Session expired" in r3.json()["detail"]

@@ -1,42 +1,52 @@
 import { useEffect } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
 import { IconSprite } from "./lib/icons.jsx";
-import { clearSession, getSession } from "./lib/session.js";
+import { selectSession, selectSessionReason, expireSessionIfNeeded, sessionRestored } from "./store/authSlice.js";
+import { readStoredSession } from "./store/sessionStorage.js";
 import AppRoutes from "./routes/AppRoutes.jsx";
 import { ToastProvider, useToast } from "./shell/ToastContext.jsx";
 
 function SessionWatcher() {
   const navigate = useNavigate();
-  const location = useLocation();
+  const dispatch = useDispatch();
+  const session = useSelector(selectSession);
+  const reason = useSelector(selectSessionReason);
   const toast = useToast();
 
   useEffect(() => {
-    const checkExpiry = () => {
-      if (location.pathname.startsWith("/supervisor")) {
-        const session = getSession();
-        if (!session?.role || !session?.supId) {
-          clearSession();
-          toast("Your session has expired after 2 days. Please sign in again.");
-          navigate("/", { replace: true });
-        }
-      }
-    };
+    if (!session.expiresAt) return;
+    const timeout = setTimeout(() => dispatch(expireSessionIfNeeded()), Math.max(0, session.expiresAt - Date.now()));
+    return () => clearTimeout(timeout);
+  }, [dispatch, session.expiresAt]);
 
-    checkExpiry();
-    const interval = setInterval(checkExpiry, 60000);
-
+  useEffect(() => {
     const handleVisibility = () => {
       if (document.visibilityState === "visible") {
-        checkExpiry();
+        dispatch(expireSessionIfNeeded());
       }
     };
     document.addEventListener("visibilitychange", handleVisibility);
 
     return () => {
-      clearInterval(interval);
       document.removeEventListener("visibilitychange", handleVisibility);
     };
-  }, [location.pathname, navigate, toast]);
+  }, [dispatch]);
+
+  useEffect(() => {
+    if (reason !== "expired") return;
+    toast("Your session has expired. Please sign in again.");
+    navigate("/", { replace: true });
+  }, [reason, navigate, toast]);
+
+  useEffect(() => {
+    const syncSession = (event) => {
+      if (event.key !== "oh_session" && event.key !== null) return;
+      dispatch(sessionRestored(readStoredSession({ localOnly: true })));
+    };
+    window.addEventListener("storage", syncSession);
+    return () => window.removeEventListener("storage", syncSession);
+  }, [dispatch]);
 
   return null;
 }
@@ -46,7 +56,12 @@ export default function App() {
     <ToastProvider>
       <IconSprite />
       <SessionWatcher />
-      <a className="skip" href="#main">Skip to main content</a>
+      <a
+        className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:bg-white focus:text-slate-900 focus:px-3 focus:py-2 focus:rounded-md focus:shadow-md focus:outline-none"
+        href="#main"
+      >
+        Skip to main content
+      </a>
       <AppRoutes />
     </ToastProvider>
   );

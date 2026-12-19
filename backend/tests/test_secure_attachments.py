@@ -7,12 +7,12 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
-from app.modules.auth.dependencies import (
+from app.auth.dependencies import (
     get_current_volunteer_id,
     get_current_actor,
     get_optional_actor,
 )
-from app.modules.events import attachments
+from app.cohv_module.events import attachments
 
 
 # Minimal valid magic-byte payloads
@@ -290,14 +290,14 @@ def test_invalid_jwt():
 # ============================================================================
 
 def test_unauthorized_record_access():
-    # Volunteer 45 tries to access referral 4 belonging to volunteer 23
+    # Volunteer 45 tries to access referral 19 belonging to volunteer 23
     app.dependency_overrides[get_current_actor] = lambda: {
         "role": "COHV",
         "volunteer_id": 45,
     }
     try:
         client = TestClient(app)
-        res = client.get("/api/referrals/4")
+        res = client.get("/api/referrals/19")
         assert res.status_code == 403
     finally:
         app.dependency_overrides.pop(get_current_actor, None)
@@ -425,7 +425,7 @@ def test_db_failure_cleans_up_files():
         data = make_referral_data()
         files = [("photos", ("rollback.jpg", VALID_JPEG, "image/jpeg"))]
 
-        with patch("app.modules.events.attachments.save_files") as mock_save:
+        with patch("app.cohv_module.events.attachments.save_files") as mock_save:
             mock_save.return_value = [{
                 "file_kind": "IMAGE",
                 "file_name": "rollback.jpg",
@@ -433,7 +433,7 @@ def test_db_failure_cleans_up_files():
                 "mime_type": "image/jpeg",
                 "size_bytes": 100,
             }]
-            with patch("app.modules.events.attachments.delete_files") as mock_delete:
+            with patch("app.cohv_module.events.attachments.delete_files") as mock_delete:
                 from sqlalchemy.exc import SQLAlchemyError
                 with patch("sqlalchemy.orm.Session.commit", side_effect=SQLAlchemyError("DB Commit Crash")):
                     res = client.post("/api/referrals", data=data, files=files)
@@ -454,7 +454,7 @@ def test_storage_failure_handled():
         data = make_referral_data()
         files = [("photos", ("disk_fail.jpg", VALID_JPEG, "image/jpeg"))]
 
-        with patch("app.modules.events.attachments.save_files", side_effect=OSError("Disk Full")):
+        with patch("app.cohv_module.events.attachments.save_files", side_effect=OSError("Disk Full")):
             res = client.post("/api/referrals", data=data, files=files)
             assert res.status_code >= 500
     finally:

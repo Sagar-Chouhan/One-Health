@@ -2,8 +2,10 @@ import base64
 import hashlib
 import hmac
 import secrets
+import time
 from datetime import datetime, timedelta, timezone
 
+from fastapi import HTTPException, status
 import jwt
 
 from app.config.settings import settings
@@ -94,3 +96,51 @@ def decode_access_token(token: str) -> dict | None:
         return jwt.decode(cleaned, get_signing_key(), algorithms=[JWT_ALGORITHM])
     except jwt.PyJWTError:
         return None
+
+
+def verify_master_key(submitted_key: str | None, configured_key: str | None) -> bool:
+    """Constant-time comparison for the Master Key to guard against timing attacks.
+    Returns False immediately if either key is empty or missing."""
+    if not submitted_key or not configured_key:
+        return False
+    return hmac.compare_digest(submitted_key.strip(), configured_key.strip())
+
+
+# In-memory sliding window rate limiting for Master Key attempts
+_MASTER_KEY_FAILURES: dict[str, list[float]] = {}
+MASTER_KEY_MAX_FAILURES = 5
+MASTER_KEY_LOCKOUT_SECONDS = 15 * 60  # 15 minutes
+
+
+def check_master_key_rate_limit(client_id: str) -> None:
+    """Verify if the client exceeded the allowable Master Key failed attempts.
+    Raises HTTPException 429 when locked out."""
+    now = time.time()
+    attempts = _MASTER_KEY_FAILURES.get(client_id, [])
+    recent = [t for t in attempts if now - t < MASTER_KEY_LOCKOUT_SECONDS]
+    _MASTER_KEY_FAILURES[client_id] = recent
+
+    if len(recent) >= MASTER_KEY_MAX_FAILURES:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Too many failed Master Key attempts. Please try again in 15 minutes.",
+        )
+
+
+def record_master_key_failure(client_id: str) -> None:
+    """Record a failed Master Key login attempt for rate limiting."""
+    now = time.time()
+    attempts = _MASTER_KEY_FAILURES.setdefault(client_id, [])
+    attempts.append(now)
+
+
+def clear_master_key_failures(client_id: str) -> None:
+    """Reset failed attempts upon successful authentication."""
+    _MASTER_KEY_FAILURES.pop(client_id, None)
+
+
+def reset_all_master_key_rate_limits() -> None:
+    """Helper for testing to clear rate limiter state."""
+    _MASTER_KEY_FAILURES.clear()
+
+ 

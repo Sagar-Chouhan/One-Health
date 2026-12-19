@@ -1,0 +1,50 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.25s ease-out;
+}
+
+svg.i, .i {
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+/* Prevent unwanted underlines across all links, buttons, and hover/focus states */
+a,
+a:hover,
+a:focus,
+a:active,
+button,
+button:hover,
+button:focus,
+.brand-link,
+.brand-link:hover,
+.brand-link:focus,
+.brand-link:active,
+.brand-link:visited,
+.brand-link *,
+.brand-link *:hover {
+  text-decoration: none !important;
+}
+

@@ -23,7 +23,13 @@ export function ToastProvider({ children }) {
   return (
     <ToastContext.Provider value={toast}>
       {children}
-      <div className={`toast${show ? " show" : ""}`} role="status" aria-live="polite">
+      <div
+        className={`fixed left-1/2 bottom-6 -translate-x-1/2 bg-[#1f2a44] text-white px-4.5 py-2.5 rounded-lg text-sm shadow-xl z-50 max-w-[calc(100vw-32px)] transition-all duration-200 pointer-events-none ${
+          show ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2"
+        }`}
+        role="status"
+        aria-live="polite"
+      >
         {msg}
       </div>
     </ToastContext.Provider>

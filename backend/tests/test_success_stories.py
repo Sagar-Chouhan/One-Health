@@ -1,6 +1,6 @@
 from fastapi.testclient import TestClient
 from app.main import app
-from app.modules.auth.dependencies import get_current_volunteer_id
+from app.auth.dependencies import get_current_volunteer_id
 
 
 def test_get_all_success_stories():

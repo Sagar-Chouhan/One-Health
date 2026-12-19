@@ -1,0 +1,53 @@
+.district-wrap { width: 100%; max-width: 100%; padding-inline: clamp(16px, 2.5vw, 36px); box-sizing: border-box; }
+.district-band { padding: 14px 0 16px; background: #faeee5; }
+.district-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 8px; }
+.district-heading h1 { margin: 0; color: #1e293b; font-size: clamp(1.4rem, 2.5vw, 1.75rem); font-weight: 800; }
+.district-scope { display: flex; align-items: center; gap: 8px; color: #475569; font-size: .85rem; margin: 10px 0 0; }
+.district-scope svg { width: 16px; height: 16px; flex-shrink: 0; }
+.district-content { padding-top: 18px; padding-bottom: 36px; }
+.district-loading { padding: 60px 24px; text-align: center; }
+.district-muted { color: #64748b; font-size: .85rem; line-height: 1.6; }
+.district-error { padding: 16px; background: #fef2f2; border: 1px solid #fecaca; border-radius: 12px; margin-bottom: 18px; color: #991b1b; }
+.district-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
+.district-stats a { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 18px; border: 1px solid #e2dad5; border-radius: 12px; background: #fff; color: #475569; font-size: .85rem; text-decoration: none; }
+.district-stats strong { font-size: 1.65rem; color: #802b48; }
+.district-tabs { display: flex; gap: 6px; flex-wrap: wrap; padding: 6px; background: white; border: 1px solid #e2dad5; border-radius: 14px; width: fit-content; margin-bottom: 18px; }
+.district-tabs button { padding: 10px 16px; background: transparent; border: 0; border-radius: 9px; font-size: .85rem; font-weight: 700; cursor: pointer; color: #475569; }
+.district-tabs button.active { background: #802b48; color: #fff; }
+.district-tabs button span { margin-left: 10px; padding: 2px 6px; background: #ffffff30; border-radius: 5px; }
+.district-toolbar { display: flex; align-items: end; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+.district-toolbar label { display: grid; gap: 6px; color: #475569; font-size: .8rem; font-weight: 600; }
+.district-toolbar select, .district-toolbar input { min-height: 40px; border: 1px solid #cbd5e1; background: #fff; color: #1e293b; border-radius: 8px; padding: 8px 12px; max-width: 100%; }
+.district-table-card { border: 1px solid #e2dad5; border-radius: 14px; overflow: hidden; background: white; }
+.district-table-scroll { overflow-x: auto; }
+.district-table { width: 100%; border-collapse: collapse; font-size: .85rem; text-align: left; }
+.district-table th { padding: 13px 16px; background: #f1f5f9; color: #64748b; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .035em; white-space: nowrap; }
+.district-table td { padding: 14px 16px; border-top: 1px solid #f1f5f9; color: #334155; vertical-align: middle; min-width: 90px; max-width: 340px; overflow-wrap: anywhere; }
+.district-table td b { display: block; color: #0f172a; }
+.district-table small { display: block; color: #64748b; font-size: .75rem; margin-top: 4px; }
+.district-table tr:nth-child(even) { background: #fbfcfd; }
+.district-empty { text-align: center; padding: 40px 24px !important; color: #64748b; }
+.district-status { display: inline-flex; white-space: nowrap; padding: 4px 9px; background: #fffbeb; border: 1px solid #fde68a; color: #92400e; border-radius: 999px; font-size: .7rem; font-weight: 700; }
+.district-status.positive { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+.district-pagination { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 14px 16px; background: #f8fafc; border-top: 1px solid #e2e8f0; color: #64748b; font-size: .8rem; }
+.district-pagination > div { display: flex; align-items: center; gap: 12px; }
+.district-pagination button:disabled { opacity: .45; cursor: default; }
+.district-link { background: none; border: 0; padding: 0; color: #802b48; font-weight: 700; cursor: pointer; text-decoration: underline; }
+.district-primary { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 9px 16px; background: #802b48; border: 0; border-radius: 8px; color: white; font-size: .85rem; font-weight: 700; text-decoration: none; cursor: pointer; }
+.district-dialog { position: fixed; inset: 0; margin: auto; width: min(760px, calc(100% - 32px)); max-height: 88vh; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 16px; padding: 0; color: #1e293b; background: white; box-shadow: 0 24px 60px #0f172a40; }
+.district-dialog::backdrop { background: #0f172a88; }
+.district-dialog header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 22px; border-bottom: 1px solid #e2e8f0; }
+.district-dialog h2 { margin: 0 0 8px; font-size: 1.2rem; font-weight: 800; }
+.district-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 22px; gap: 20px; margin: 0; }
+.district-details dt { color: #64748b; font-size: .75rem; margin-bottom: 5px; }
+.district-details dd { margin: 0; font-size: .9rem; font-weight: 600; overflow-wrap: anywhere; }
+.district-detail-heading { padding: 0 22px; font-size: 1rem; margin: 0; }
+.district-activity { padding: 18px 22px 22px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.district-activity > div { padding: 14px; background: #f8fafc; border-radius: 8px; }
+.district-activity strong { display: block; color: #802b48; font-size: 1.3rem; }
+.district-activity span { font-size: .75rem; color: #64748b; }
+.district-dialog footer { padding: 18px 22px; border-top: 1px solid #e2e8f0; }
+.district-report-notice { padding: 12px 16px; margin-bottom: 16px; border: 1px solid #e2e8f0; background: #fff; border-radius: 10px; color: #475569; font-size: .85rem; }
+.district-content .rep-tab-panel { margin: 0; }
+@media (max-width: 760px) { .district-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .district-details { grid-template-columns: 1fr; } .district-activity { grid-template-columns: repeat(2, minmax(0, 1fr)); } .district-pagination { justify-content: center; } }
+@media (prefers-reduced-motion: reduce) { .district-content *, .district-dialog * { scroll-behavior: auto !important; transition: none !important; } }

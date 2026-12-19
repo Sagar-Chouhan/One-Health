@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One Health — Integrated Surveillance Portal, India</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="alternate icon" href="assets/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="assets/india-cows-path.jpg">
+<link rel="stylesheet" href="assets/portal.css?v=13">
+<style>
+/* Public page — same shell, colours and type scale as the officer portal.
+   Text sizes used: 13 / 14 / 15 / 16 / 18 / 24 / 32 px.  Buttons 42px, small buttons 34px, radius 6px. */
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto} }
+section[id]{scroll-margin-top:62px}
+h4{margin:0;color:var(--ink)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+
+/* ---------- Active advisories: one line under the menu ---------- */
+.adv{background:#fff;border-bottom:1px solid var(--line)}
+.adv .wrap{display:flex;align-items:center;gap:14px;min-height:50px;padding-top:8px;padding-bottom:8px}
+.adv-l{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 10px;border-radius:4px;background:var(--ink);color:#fff;font-size:.8125rem;font-weight:600;white-space:nowrap;flex:none}
+.adv-l svg.i{width:15px;height:15px}
+.adv-t{flex:1;min-width:0;margin:0;font-size:.9375rem;line-height:1.4;color:var(--ink-700)}
+.adv-t b{color:var(--ink);font-weight:700}
+.adv-t a{margin-left:8px;font-weight:600;white-space:nowrap}
+.adv-n{display:flex;align-items:center;gap:6px;flex:none;font-size:.8125rem;color:var(--ink-600)}
+.adv-n span{min-width:34px;text-align:center}
+.adv-n button{width:34px;height:34px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink-600);display:grid;place-items:center;cursor:pointer}
+.adv-n button:hover{border-color:var(--ink-500);color:var(--ink)}
+.adv-n svg.i{width:16px;height:16px}
+.adv-n .prev svg{transform:rotate(180deg)}
+
+/* ---------- Top banner: one full-width photo, with the text in a solid white box on it ---------- */
+.hero{position:relative;height:clamp(480px,38vw,730px);overflow:hidden;background:#d9cfc6;border-bottom:1px solid var(--line)}
+/* The photo is drawn a little wider than the banner. This keeps the woman and her cows clear of the text box on every screen width. */
+.hero-img{position:absolute;top:0;left:0;width:115%;max-width:none;height:100%;object-fit:cover;object-position:0 69%}
+.hero .wrap{position:relative;display:flex;align-items:center;height:100%}
+.hero-t{width:min(500px,40vw);padding:32px 34px 34px;background:#fff;border-radius:6px;box-shadow:0 14px 34px -20px rgba(31,42,68,.55)}
+.hero-k{margin:0;font-size:.875rem;font-weight:600;color:var(--rose-deep)}
+.hero h1{margin-top:8px;font-size:2rem;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.hero h1 .hi{display:block;margin-top:8px;font-size:1rem;font-weight:500;line-height:1.5;color:var(--rose-deep);letter-spacing:0}
+.hero-t>p.lead{margin:14px 0 0;font-size:.9375rem;line-height:1.6;color:var(--ink-700)}
+.hero-b{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+
+/* ---------- Sections ---------- */
+.sec{padding:56px 0}
+.sec.white{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.sec-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 32px;margin-bottom:26px}
+.sec-head h2{font-size:1.5rem;font-weight:800;letter-spacing:-.015em;line-height:1.25}
+.sec-head p{margin:6px 0 0;max-width:700px;color:var(--ink-600)}
+.more{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:.9375rem;white-space:nowrap}
+.more svg.i{width:16px;height:16px}
+
+/* ---------- What is One Health ---------- */
+.about{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:28px 64px;align-items:center}
+.about h2{font-size:1.5rem;font-weight:800;letter-spacing:-.015em;line-height:1.25}
+.about .lead{margin:14px 0 0;font-size:1.125rem;line-height:1.55;color:var(--ink)}
+.about p{margin:12px 0 0;max-width:640px}
+.tri{display:flex;align-items:center;gap:36px}
+.tri svg{width:204px;height:204px;flex:none}
+.tri ul{margin:0;padding:0;list-style:none;display:grid;gap:18px}
+.tri li{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:baseline}
+.tri li i{grid-row:1 / 3;width:14px;height:14px;border-radius:50%;background:var(--c);transform:translateY(2px)}
+.tri li b{font-size:1rem;font-weight:700;color:var(--ink)}
+.tri li span{font-size:.875rem;color:var(--ink-600);line-height:1.45}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:44px 0 0;padding:0;list-style:none;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.facts li{display:flex;align-items:center;gap:18px;padding:22px 28px}
+.facts li:first-child{padding-left:0}
+.facts li+li{border-left:1px solid var(--line)}
+.facts b{font-size:2rem;font-weight:800;letter-spacing:-.02em;line-height:1;color:var(--rose-deep);white-space:nowrap}
+.facts span{font-size:.9375rem;line-height:1.45;color:var(--ink-700)}
+.ways-h{margin:40px 0 16px;font-size:1.125rem;font-weight:700}
+.ways{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 28px;margin:0;padding:0;list-style:none}
+.ways li{padding-top:12px;border-top:2px solid var(--ink)}
+.ways b{display:block;font-size:1rem;font-weight:700;color:var(--ink)}
+.ways span{display:block;margin-top:4px;font-size:.9375rem;line-height:1.5;color:var(--ink-600)}
+
+/* ---------- Disease advisories ---------- */
+.ads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}
+.ad{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-top:5px solid var(--dc);border-radius:6px;scroll-margin-top:70px}
+.ad-h{padding:18px 22px 0}
+.ad-h h3{font-size:1.125rem;font-weight:700;line-height:1.3}
+.ad-h p{margin:6px 0 0;font-size:.9375rem;line-height:1.5;color:var(--ink-600)}
+.now{margin:16px 22px 0;padding:12px 14px;border-radius:6px;background:var(--peach)}
+.now .lab{display:flex;align-items:center;gap:7px;font-size:.8125rem;font-weight:700;color:var(--rose-deep)}
+.now .lab svg.i{width:15px;height:15px}
+.now p{margin:6px 0 0;font-size:.9375rem;line-height:1.5;color:var(--ink)}
+.now small{display:block;margin-top:6px;font-size:.8125rem;color:var(--ink-600)}
+.ad-b{flex:1;padding:16px 22px 18px}
+.ad-b h4{font-size:.875rem;font-weight:700}
+.ad-b>p{margin:4px 0 14px;font-size:.9375rem;line-height:1.5}
+.do{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.do li{display:grid;grid-template-columns:18px 1fr;gap:8px;font-size:.9375rem;line-height:1.45;color:var(--ink-700)}
+.do svg.i{width:16px;height:16px;margin-top:3px;color:var(--rose-deep);stroke-width:2.6}
+.ad-f{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:13px 22px;border-top:1px solid var(--line-2);font-size:.875rem}
+.ad-f .tel{display:inline-flex;align-items:center;gap:6px;color:var(--ink-700)}
+.ad-f .tel svg.i{width:15px;height:15px;color:var(--ink-500)}
+.ad-f .tel a{font-weight:700;color:var(--ink)}
+
+/* ---------- Stories and information ---------- */
+.tag{display:inline-flex;align-items:center;gap:7px;font-size:.8125rem;font-weight:600;color:var(--ink-700)}
+.tag i{width:9px;height:9px;border-radius:2px;background:var(--tc)}
+.when{font-size:.8125rem;color:var(--ink-600);white-space:nowrap}
+.place{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:.8125rem;color:var(--ink-600)}
+.place svg.i{width:14px;height:14px;color:var(--ink-500)}
+.stories{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 40px;align-items:start}
+.feat{display:block;border:1px solid var(--line);border-radius:6px;overflow:hidden;color:inherit;background:#fff}
+.feat:hover{text-decoration:none;border-color:var(--ink-500)}
+.feat img{display:block;width:100%;aspect-ratio:3 / 2;object-fit:cover;object-position:50% 60%;background:#d9cfc6}
+.feat-b{padding:18px 22px 20px}
+.row1{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.feat h3{margin-top:10px;font-size:1.125rem;font-weight:700;line-height:1.35}
+.feat p{margin:8px 0 0}
+.news{margin:0;padding:0;list-style:none}
+.news li+li{border-top:1px solid var(--line)}
+.news a{display:block;padding:15px 0;color:inherit}
+.news li:first-child a{padding-top:0}
+.news a:hover{text-decoration:none}
+.news a:hover h3{color:var(--rose-deep);text-decoration:underline;text-underline-offset:3px}
+.news h3{margin-top:6px;font-size:1rem;font-weight:700;line-height:1.4}
+.news p{margin:4px 0 0;font-size:.9375rem;line-height:1.5;color:var(--ink-600)}
+
+/* ---------- Partners ---------- */
+.logos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin:0;padding:0;list-style:none}
+.logos li{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:12px;min-height:138px;padding:18px 12px 14px;background:#fff;border:1px solid var(--line);border-radius:6px;text-align:center}
+.logos .pic{display:grid;place-items:center;height:64px;width:100%}
+.logos img{max-height:64px;max-width:100%;width:auto;height:auto;object-fit:contain}
+.logos img.wide{max-height:52px}
+.logos span{font-size:.8125rem;line-height:1.35;color:var(--ink-700)}
+
+/* ---------- Emergency helplines (solid peach band) ---------- */
+.help{background:var(--peach);border-top:1px solid #f1d6c6;padding:44px 0 48px}
+.lines{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.line{display:flex;align-items:center;gap:16px;padding:16px 18px;background:#fff;border:1px solid #ecd3c5;border-radius:6px;color:inherit}
+.line:hover{text-decoration:none;border-color:var(--rose-dark)}
+.lico{width:46px;height:46px;border-radius:6px;background:var(--rose-deep);color:#fff;display:grid;place-items:center;flex:none}
+.lico svg.i{width:22px;height:22px}
+.line b{display:block;font-size:2rem;font-weight:800;letter-spacing:-.02em;line-height:1.05;color:var(--ink)}
+.line strong{display:block;margin-top:3px;font-size:.9375rem;font-weight:700;color:var(--ink)}
+.line span.d{display:block;font-size:.875rem;line-height:1.4;color:var(--ink-600)}
+
+/* ---------- Other screen sizes ---------- */
+@media (max-width:1279px){
+  .hero-t{padding:26px 26px 28px}
+  .hero h1{font-size:1.75rem}
+  .about{gap:28px 44px}
+  .tri{gap:28px}
+  .tri svg{width:176px;height:176px}
+  .logos{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (max-width:1099px){
+  .ads{grid-template-columns:1fr}
+  .ad{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:0}
+  .ad-h{grid-column:1} .now{grid-column:1;align-self:start;margin-bottom:18px} .ad-b{grid-column:2;grid-row:1 / 3;padding-top:18px;border-left:1px solid var(--line-2)} .ad-f{grid-column:1 / -1}
+  .facts li{flex-direction:column;align-items:flex-start;gap:8px;padding:20px 22px}
+}
+@media (max-width:1023px){
+  section[id]{scroll-margin-top:12px}
+  /* tablet and phone: photo on top, the text box sits below it and overlaps its lower edge a little */
+  .hero{height:auto;overflow:visible;padding-bottom:28px;background:var(--peach);border-bottom:1px solid #f1d6c6}
+  .hero-img{position:static;display:block;width:100%;height:auto;aspect-ratio:2 / 1;object-position:50% 80%}
+  .hero .wrap{display:block;height:auto}
+  .hero-t{position:relative;width:auto;margin-top:-40px;padding:24px 24px 26px}
+  .sec{padding:44px 0}
+  .about{grid-template-columns:1fr}
+  .ways{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stories{grid-template-columns:1fr}
+  .logos{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:767px){
+  .adv .wrap{flex-wrap:wrap;gap:8px 12px;padding-top:10px;padding-bottom:10px}
+  .adv-t{order:3;flex-basis:100%}
+  .adv-n{margin-left:auto}
+  .hero-img{aspect-ratio:16 / 10;object-position:50% 70%}
+  .hero-t{margin-top:-28px;padding:20px 18px 22px}
+  .hero h1{font-size:1.375rem}
+  .hero-b .btn{flex:1 1 auto;justify-content:center;white-space:nowrap}
+  .sec{padding:36px 0}
+  .sec-head{margin-bottom:20px}
+  .sec-head h2,.about h2{font-size:1.375rem}
+  .about .lead{font-size:1rem}
+  .tri{flex-direction:column;align-items:flex-start;gap:22px}
+  .tri svg{width:150px;height:150px}
+  .facts{grid-template-columns:1fr;margin-top:32px}
+  .facts li{flex-direction:row;align-items:center;gap:16px;padding:16px 0}
+  .facts li+li{border-left:0;border-top:1px solid var(--line)}
+  .facts b{min-width:76px}
+  .ad{display:flex}
+  .ad-b{border-left:0;padding-top:16px}
+  .now{margin-bottom:0}
+  .lines{grid-template-columns:1fr;gap:10px}
+  .help{padding:36px 0 40px}
+}
+@media (max-width:479px){
+  .ways{grid-template-columns:1fr}
+  .logos{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .ad-h,.ad-b,.ad-f{padding-left:16px;padding-right:16px}
+  .now{margin-left:16px;margin-right:16px}
+  .feat-b{padding:16px}
+}
+</style>
+</head>
+<body>
+<div id="shell-top" data-mode="public"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- Lucide icons (ISC) used only on this page -->
+  <symbol id="i-megaphone" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+  <symbol id="i-tick" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+</svg>
+
+<main id="main">
+
+  <!-- Active advisories -->
+  <div class="adv" role="region" aria-label="Active advisories">
+    <div class="wrap">
+      <span class="adv-l"><svg class="i"><use href="#i-megaphone"/></svg>Active advisories</span>
+      <p class="adv-t" id="adv-t" aria-live="polite"></p>
+      <div class="adv-n">
+        <button class="prev" type="button" id="adv-prev" aria-label="Previous advisory"><svg class="i"><use href="#i-chev"/></svg></button>
+        <span id="adv-c" class="num">1 / 3</span>
+        <button type="button" id="adv-next" aria-label="Next advisory"><svg class="i"><use href="#i-chev"/></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top banner -->
+  <section class="hero" aria-labelledby="h-hero">
+    <img class="hero-img" src="assets/india-cows-path.jpg" alt="A woman walking her two cows along a village road in India">
+    <div class="wrap">
+      <div class="hero-t">
+        <p class="hero-k">Pilot 2026–27 · Tamil Nadu and Telangana</p>
+        <h1 id="h-hero">One platform for human, animal and environmental health
+          <span class="hi">मानव, पशु और पर्यावरण स्वास्थ्य के लिए एक मंच</span></h1>
+        <p class="lead">A Government of India initiative that brings human, animal and environmental health data together, so that diseases spreading from animals to people are found early and stopped faster.</p>
+        <div class="hero-b">
+          <a class="btn" href="#about">About One Health</a>
+          <a class="btn alt" href="#advisories">Disease advisories</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- What is One Health -->
+  <section class="sec white" id="about" aria-labelledby="h-about">
+    <div class="wrap">
+      <div class="about">
+        <div>
+          <h2 id="h-about">What is One Health?</h2>
+          <p class="lead">One Health means looking after the health of people, animals and the environment together, because the three are closely linked.</p>
+          <p>Many diseases pass from animals to people. Finding them early, in farms, forests and markets, is faster, cheaper and safer than treating an outbreak later.</p>
+          <p>India's National One Health Mission (NOHM) brings ministries and departments together. This portal joins their surveillance data, so that officials see human, animal, wildlife and environmental signals in one place. The pilot covers Avian Influenza, Kyasanur Forest Disease and Brucellosis.</p>
+        </div>
+        <div class="tri">
+          <svg viewBox="7 8 50 50" role="img" aria-label="The One Health symbol: three joined circles for human, animal and environmental health"><circle cx="22" cy="24" r="14" fill="#b85c78" opacity="0.85"/><circle cx="42" cy="24" r="14" fill="#f97316" opacity="0.85"/><circle cx="32" cy="42" r="14" fill="#22c55e" opacity="0.85"/></svg>
+          <ul>
+            <li style="--c:#b85c78"><i></i><b>Human health</b><span>People, hospitals and laboratories</span></li>
+            <li style="--c:#f97316"><i></i><b>Animal health</b><span>Livestock, poultry and wildlife</span></li>
+            <li style="--c:#22c55e"><i></i><b>Environmental health</b><span>Forests, weather, water and air</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <ul class="facts">
+        <li><b class="num">60%</b><span>of known infectious diseases in people come from animals</span></li>
+        <li><b class="num">3 in 4</b><span>new infections begin where people, animals and the environment meet</span></li>
+        <li><b class="num">16+</b><span>ministries work together under the National One Health Mission</span></li>
+      </ul>
+
+      <h3 class="ways-h">How One Health works</h3>
+      <ul class="ways">
+        <li><b>Communication</b><span>Clear messages on risk, shared across health, animal and forest teams.</span></li>
+        <li><b>Collaboration</b><span>Departments work as partners and take decisions together.</span></li>
+        <li><b>Coordination</b><span>Joint planning, joint response and shared responsibility.</span></li>
+        <li><b>Capacity building</b><span>Trained people, stronger laboratories and better data systems.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Disease advisories -->
+  <section class="sec" id="advisories" aria-labelledby="h-adv">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <h2 id="h-adv">Disease advisories</h2>
+          <p>For people who live and work in the pilot districts of Tamil Nadu and Telangana.</p>
+        </div>
+      </div>
+      <div class="ads">
+
+        <article class="ad" id="adv-kfd" style="--dc:#12876f">
+          <div class="ad-h">
+            <h3>Kyasanur Forest Disease (KFD)</h3>
+            <p>Also called monkey fever. A viral fever spread by tick bites in forest areas.</p>
+          </div>
+          <div class="now">
+            <span class="lab"><svg class="i"><use href="#i-megaphone"/></svg>Current advisory</span>
+            <p>Recent human cases and monkey deaths in The Nilgiris forest fringes. Take care during forest work.</p>
+            <small>Issued 06 Jul 2026 · Directorate of Public Health, Tamil Nadu</small>
+          </div>
+          <div class="ad-b">
+            <h4>Signs in people</h4>
+            <p>Sudden high fever, severe headache and muscle pain. Sometimes bleeding from the nose or gums.</p>
+            <h4>What you should do</h4>
+            <ul class="do">
+              <li><svg class="i"><use href="#i-tick"/></svg>Use insect repellent before you enter the forest.</li>
+              <li><svg class="i"><use href="#i-tick"/></svg>Wear full sleeves, full pants tucked into socks, and boots.</li>
+              <li><svg class="i"><use href="#i-tick"/></svg>Do not touch a dead or sick monkey. Inform the forest officer.</li>
+              <li><svg class="i"><use href="#i-tick"/></svg>Take the KFD vaccine at your nearest health centre.</li>
+            </ul>
+          </div>
+          <div class="ad-f">
+            <a class="more" href="#" data-toast="Full KFD advisory — next screen">Read full advisory<svg class="i"><use href="#i-arrow"/></svg></a>
+            <span class="tel"><svg class="i"><use href="#i-phone"/></svg>Forest helpline <a href="tel:1926">1926</a></span>
+          </div>
+        </article>
+
+        <article class="ad" id="adv-avian" style="--dc:#4f95e0">
+          <div class="ad-h">
+            <h3>Avian Influenza (H5N1)</h3>
+            <p>Also called bird flu. A viral disease of birds that can sometimes infect people.</p>
+          </div>
+          <div class="now">
+            <span class="lab"><svg class="i"><use href="#i-megaphone"/></svg>Current advisory</span>
+            <p>Bird flu confirmed in a poultry cluster in Sangareddy, Telangana. Culling and containment are under way.</p>
+            <small>Issued 07 Jul 2026 · Animal Husbandry Department, Telangana</small>
+          </div>
+          <div class="ad-b">
+            <h4>Signs in people</h4>
+            <p>High fever, cough and sore throat after contact with birds. Difficulty in breathing in severe cases.</p>
+            <h4>What you should do</h4>
+            <ul class="do">
+              <li><svg class="i"><use href="#i-tick"/></svg>Do not touch or move sick or dead birds.</li>
+              <li><svg class="i"><use href="#i-tick"/></svg>Report unusual bird deaths on the animal helpline.</li>
+              <li><svg class="i"><use href="#i-tick"/></svg>Wash hands with soap after any contact with birds.</li>
+              <li><svg class="i"><use href="#i-tick"/></svg>Eat only well-cooked poultry and eggs.</li>
+            </ul>
+          </div>
+          <div class="ad-f">
+            <a class="more" href="#" data-toast="Full Avian Influenza advisory — next screen">Read full advisory<svg class="i"><use href="#i-arrow"/></svg></a>
+            <span class="tel"><svg class="i"><use href="#i-phone"/></svg>Animal helpline <a href="tel:1962">1962</a></span>
+          </div>
+        </article>
+
+        <article class="ad" id="adv-bruc" style="--dc:#7a2fa8">
+          <div class="ad-h">
+            <h3>Brucellosis</h3>
+            <p>Also called undulant fever. Spreads to people from cattle, buffalo, goats and sheep.</p>
+          </div>
+          <div class="now">
+            <span class="lab"><svg class="i"><use href="#i-megaphone"/></svg>Current advisory</span>
+            <p>Brucellosis is rising in dairy cooperatives of the Erode–Salem dairy belt. Dairy workers should take care.</p>
+            <small>Issued 05 Jul 2026 · Animal Husbandry Department, Tamil Nadu</small>
+          </div>
+          <div class="ad-b">
+            <h4>Signs in people</h4>
+            <p>Fever that comes and goes for weeks, night sweats, joint and back pain, and long tiredness.</p>
+            <h4>What you should do</h4>
+            <ul class="do">
+              <li><svg class="i"><use href="#i-tick"/></svg>Boil or pasteurise milk before drinking.</li>
+              <li><svg class="i"><use href="#i-tick"/></svg>Vaccinate female calves aged 4 to 8 months. It is free.</li>
+              <li><svg class="i"><use href="#i-tick"/></svg>Wear gloves when you handle animals during calving.</li>
+              <li><svg class="i"><use href="#i-tick"/></svg>Report every abortion in livestock to the veterinary officer.</li>
+            </ul>
+          </div>
+          <div class="ad-f">
+            <a class="more" href="#" data-toast="Full Brucellosis advisory — next screen">Read full advisory<svg class="i"><use href="#i-arrow"/></svg></a>
+            <span class="tel"><svg class="i"><use href="#i-phone"/></svg>Animal helpline <a href="tel:1962">1962</a></span>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Stories and information -->
+  <section class="sec white" id="stories" aria-labelledby="h-st">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <h2 id="h-st">Stories and information</h2>
+          <p>Success stories, trainings and public information from the pilot districts.</p>
+        </div>
+        <a class="more" href="#" data-toast="All stories — next screen">View all<svg class="i"><use href="#i-arrow"/></svg></a>
+      </div>
+      <div class="stories">
+        <a class="feat" href="#" data-toast="Story — next screen">
+          <img src="assets/india-field.jpg" alt="A woman farmer with her cow in a field" loading="lazy">
+          <div class="feat-b">
+            <div class="row1"><span class="tag" style="--tc:#15803d"><i></i>Success story</span><span class="when">22 Jun 2026</span></div>
+            <h3>No Brucellosis abortions after the calf vaccination drive</h3>
+            <p>Ramayampet in Medak vaccinated 240 female calves in 6 weeks. The share of infected herds fell from 6.2% to 1.1%.</p>
+            <div class="place"><svg class="i"><use href="#i-pin"/></svg>Ramayampet, Telangana</div>
+          </div>
+        </a>
+        <ul class="news">
+          <li><a href="#" data-toast="Story — next screen">
+            <div class="row1"><span class="tag" style="--tc:#c2410c"><i></i>Workshop</span><span class="when">18 Aug 2026</span></div>
+            <h3>Keeping livestock safe: training for small farmers</h3>
+            <p>Village session in Namakkal on reporting sick animals, vaccination dates and clean sheds.</p></a></li>
+          <li><a href="#" data-toast="Story — next screen">
+            <div class="row1"><span class="tag" style="--tc:#c2410c"><i></i>Workshop</span><span class="when">05–06 Aug 2026</span></div>
+            <h3>Regional One Health training for Tamil Nadu and Telangana</h3>
+            <p>Two-day training in Chennai for district nodal officers on detecting and investigating outbreaks.</p></a></li>
+          <li><a href="#adv-kfd">
+            <div class="row1"><span class="tag" style="--tc:#a04d68"><i></i>Information</span><span class="when">06 Jul 2026</span></div>
+            <h3>KFD season: what people living near forests should do</h3>
+            <p>November to May is the main season for tick-borne KFD. Vaccination camps are running across The Nilgiris.</p></a></li>
+          <li><a href="#" data-toast="Story — next screen">
+            <div class="row1"><span class="tag" style="--tc:#15803d"><i></i>Success story</span><span class="when">14 Jun 2026</span></div>
+            <h3>Erode dairy belt: test results in 4 days, down from 21</h3>
+            <p>Same-day screening was added at 4 health centres. 32 dairy workers got early treatment.</p></a></li>
+          <li><a href="#" data-toast="Story — next screen">
+            <div class="row1"><span class="tag" style="--tc:#15803d"><i></i>Success story</span><span class="when">02 Jun 2026</span></div>
+            <h3>Perundurai: outbreak contained in 3 weeks</h3>
+            <p>A report from the field raised a district alert the same day, before the disease spread to other farms.</p></a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Partners -->
+  <section class="sec" id="partners" aria-labelledby="h-pt">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <h2 id="h-pt">Partners</h2>
+          <p>The National One Health Mission works with ministries, departments, research bodies and international agencies.</p>
+        </div>
+      </div>
+      <ul class="logos">
+        <li><span class="pic"><img src="assets/nohm.png" alt="" loading="lazy"></span><span>National One Health Mission</span></li>
+        <li><span class="pic"><img src="assets/ncdc.png" alt="" loading="lazy"></span><span>National Centre for Disease Control</span></li>
+        <li><span class="pic"><img class="wide" src="assets/mohfw.png" alt="" loading="lazy"></span><span>Ministry of Health and Family Welfare</span></li>
+        <li><span class="pic"><img class="wide" src="assets/logos/mofahd.png" alt="" loading="lazy"></span><span>Animal Husbandry &amp; Dairying</span></li>
+        <li><span class="pic"><img class="wide" src="assets/logos/moefcc.png" alt="" loading="lazy"></span><span>Environment, Forest &amp; Climate Change</span></li>
+        <li><span class="pic"><img src="assets/logos/icar.svg" alt="" loading="lazy"></span><span>Indian Council of Agricultural Research</span></li>
+        <li><span class="pic"><img src="assets/logos/imd.png" alt="" loading="lazy"></span><span>India Meteorological Department</span></li>
+        <li><span class="pic"><img class="wide" src="assets/logos/fssai.png" alt="" loading="lazy"></span><span>Food Safety and Standards Authority of India</span></li>
+        <li><span class="pic"><img src="assets/logos/cpcb.svg" alt="" loading="lazy"></span><span>Central Pollution Control Board</span></li>
+        <li><span class="pic"><img src="assets/undp.png" alt="" loading="lazy"></span><span>United Nations Development Programme</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Emergency helplines -->
+  <section class="help" id="helplines" aria-labelledby="h-hl">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <h2 id="h-hl">Emergency helplines</h2>
+          <p>Free to call. Reporting early protects your family, your animals and your village.</p>
+        </div>
+      </div>
+      <div class="lines">
+        <a class="line" href="tel:1962"><span class="lico"><svg class="i"><use href="#i-phone"/></svg></span>
+          <span><b class="num">1962</b><strong>Animal helpline</strong><span class="d">Sick or dead livestock, poultry or birds</span></span></a>
+        <a class="line" href="tel:104"><span class="lico"><svg class="i"><use href="#i-phone"/></svg></span>
+          <span><b class="num">104</b><strong>Health helpline</strong><span class="d">Fever or illness after contact with animals</span></span></a>
+        <a class="line" href="tel:1926"><span class="lico"><svg class="i"><use href="#i-phone"/></svg></span>
+          <span><b class="num">1926</b><strong>Forest helpline</strong><span class="d">Dead monkeys or other wildlife</span></span></a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div id="shell-bottom" data-mode="public"></div>
+
+<script src="assets/portal-shell.js?v=20"></script>
+<script>
+(function () {
+  var $ = function (s) { return document.querySelector(s); };
+
+  /* Active advisories: one at a time. Changes by itself every 7 seconds; stops while the pointer or keyboard is on it. */
+  var ADV = [
+    ['KFD season advisory', 'Recent human cases in The Nilgiris forest fringes.', 'adv-kfd'],
+    ['Avian Influenza (H5N1)', 'Confirmed in a poultry cluster in Sangareddy, Telangana.', 'adv-avian'],
+    ['Brucellosis', 'Rising in dairy cooperatives of the Erode–Salem dairy belt.', 'adv-bruc']
+  ];
+  var at = 0, timer, box = $('.adv');
+  function show(i) {
+    at = (i + ADV.length) % ADV.length;
+    var a = ADV[at];
+    $('#adv-t').innerHTML = '<b>' + a[0] + ':</b> ' + a[1] + '<a href="#' + a[2] + '">Read advisory</a>';
+    $('#adv-c').textContent = (at + 1) + ' / ' + ADV.length;
+  }
+  function play() { stop(); if (!matchMedia('(prefers-reduced-motion:reduce)').matches) timer = setInterval(function () { show(at + 1); }, 7000); }
+  function stop() { clearInterval(timer); }
+  $('#adv-prev').addEventListener('click', function () { show(at - 1); });
+  $('#adv-next').addEventListener('click', function () { show(at + 1); });
+  box.addEventListener('mouseenter', stop); box.addEventListener('mouseleave', play);
+  box.addEventListener('focusin', stop); box.addEventListener('focusout', play);
+  show(0); play();
+
+  /* Menu: mark the section that is on screen */
+  var links = document.querySelectorAll('.tabs a[data-sec]');
+  function mark(id) { links.forEach(function (a) { if (a.dataset.sec === id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }); }
+  var secs = ['about', 'advisories', 'stories', 'partners', 'helplines'].map(function (id) { return document.getElementById(id); });
+  function spy() {
+    var line = window.innerHeight * 0.35, cur = 'top';
+    secs.forEach(function (s) { if (s.getBoundingClientRect().top <= line) cur = s.id; });
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = 'helplines';
+    mark(cur);
+  }
+  var tick = false;
+  window.addEventListener('scroll', function () { if (tick) return; tick = true; requestAnimationFrame(function () { tick = false; spy(); }); }, { passive: true });
+  spy();
+})();
+</script>
+</body>
+</html>

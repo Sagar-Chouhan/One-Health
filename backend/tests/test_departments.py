@@ -6,8 +6,8 @@ from fastapi.testclient import TestClient
 
 from app.main import app
 from app.database.session import get_db
-from app.modules.departments import repository, service
-from app.modules.volunteers import service as volunteer_service
+from app.master_module.departments import repository, service
+from app.cohv_module.volunteers import service as volunteer_service
 
 
 class FakeDb:
@@ -182,3 +182,38 @@ def test_registration_saves_other_institution_name(monkeypatch):
     assert db.value.department_id == 1
     assert db.value.institution_type_id == 1
     assert db.value.other_institution_name == "Community clinic"
+
+
+def test_get_supervisors_by_department_id(client, monkeypatch):
+    from app.cohv_module.supervisors import repository as sup_repo
+
+    monkeypatch.setattr(
+        repository,
+        "get_active_department",
+        lambda db, department_id: {
+            "department_id": department_id,
+            "department_name": "Animal Husbandry Department",
+        } if department_id == 2 else None,
+    )
+    monkeypatch.setattr(
+        sup_repo,
+        "list_for",
+        lambda db, department_id, department_name, state_lgd_code, district_lgd_code: [
+            {
+                "supervisor_id": 2,
+                "supervisor_code": "SUP-26-0002",
+                "supervisor_name": "Dr. Srinivas Rao",
+                "designation": "Veterinary Assistant Surgeon",
+                "department_id": department_id,
+                "department_name": department_name,
+            }
+        ],
+    )
+
+    response = client.get("/api/supervisors?department_id=2&state_lgd_code=36&district_lgd_code=694")
+    assert response.status_code == 200
+    res = response.json()
+    assert len(res) == 1
+    assert res[0]["department_id"] == 2
+    assert res[0]["department_name"] == "Animal Husbandry Department"
+

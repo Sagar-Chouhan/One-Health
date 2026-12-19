@@ -150,7 +150,14 @@ INSERT INTO referral_facility_master (referral_stream, referral_facility_name, i
     ('HUMAN', 'District Hospital', FALSE, 4), ('HUMAN', 'Medical College / Tertiary Facility', FALSE, 5),
     ('HUMAN', 'Mobile Health Unit', FALSE, 6), ('HUMAN', 'Emergency Referral', FALSE, 7), ('HUMAN', 'Other', TRUE, 99),
     ('ANIMAL', 'Veterinary Dispensary', FALSE, 1), ('ANIMAL', 'Veterinary Hospital', FALSE, 2),
-    ('ANIMAL', 'Veterinary Polyclinic', FALSE, 3), ('ANIMAL', 'Other', TRUE, 99);
+    ('ANIMAL', 'Veterinary Polyclinic', FALSE, 3), ('ANIMAL', 'Other', TRUE, 99),
+    ('ENVIRONMENT', 'Sub-Centre / HWC', FALSE, 1), ('ENVIRONMENT', 'PHC', FALSE, 2), ('ENVIRONMENT', 'CHC', FALSE, 3),
+    ('ENVIRONMENT', 'District Hospital', FALSE, 4), ('ENVIRONMENT', 'Medical College / Tertiary Facility', FALSE, 5),
+    ('ENVIRONMENT', 'Mobile Health Unit', FALSE, 6), ('ENVIRONMENT', 'Emergency Referral', FALSE, 7),
+    ('ENVIRONMENT', 'Veterinary Dispensary', FALSE, 8), ('ENVIRONMENT', 'Veterinary Hospital', FALSE, 9),
+    ('ENVIRONMENT', 'Veterinary Polyclinic', FALSE, 10), ('ENVIRONMENT', 'Other', TRUE, 99),
+    ('FOREST', 'Veterinary Dispensary', FALSE, 1), ('FOREST', 'Veterinary Hospital', FALSE, 2),
+    ('FOREST', 'Veterinary Polyclinic', FALSE, 3), ('FOREST', 'Other', TRUE, 99);
 
 INSERT INTO sample_type_master (sample_type_name, applicable_sectors, is_other, sort_order) VALUES
     ('Human samples',            ARRAY['human'],                                   FALSE, 1),

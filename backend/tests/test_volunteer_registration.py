@@ -1,5 +1,5 @@
 import pytest
-from app.modules.volunteers.schemas import (
+from app.cohv_module.volunteers.schemas import (
     VolunteerRegistrationForm,
     VolunteerRegistrationRequest,
 )
@@ -109,7 +109,7 @@ def test_preview_id_endpoint_with_cohv_type(monkeypatch):
     from fastapi.testclient import TestClient
     from app.main import app
     from app.database.session import get_db
-    from app.modules.volunteers import router as v_router
+    from app.cohv_module.volunteers import router as v_router
 
     app.dependency_overrides[get_db] = lambda: object()
     monkeypatch.setattr(v_router, "preview_volunteer_code", lambda db, data: "COHV-26-9999")
@@ -141,7 +141,7 @@ def test_preview_id_endpoint_with_department_name(monkeypatch):
     from fastapi.testclient import TestClient
     from app.main import app
     from app.database.session import get_db
-    from app.modules.volunteers import router as v_router
+    from app.cohv_module.volunteers import router as v_router
 
     app.dependency_overrides[get_db] = lambda: object()
     monkeypatch.setattr(v_router, "preview_volunteer_code", lambda db, data: "COHV-26-9999")

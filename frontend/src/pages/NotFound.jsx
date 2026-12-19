@@ -1,12 +1,13 @@
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { ShellTop, ShellBottom } from "../shell/Shell.jsx";
 import { Icon } from "../lib/icons.jsx";
-import { getSession } from "../lib/session.js";
+import { useSelector } from "react-redux";
+import { selectSession } from "../store/authSlice.js";
 
 export default function NotFound() {
   const navigate = useNavigate();
   const location = useLocation();
-  const sess = getSession();
+  const sess = useSelector(selectSession);
   const isSupervisor = !!sess?.token;
 
   return (
@@ -27,7 +28,7 @@ export default function NotFound() {
               </ol>
             </div>
             <div className="band-main">
-              <h1>Page Not Found <span className="hi">पृष्ठ नहीं मिला</span></h1>
+              <h1>Page Not Found {/* <span className="hi">पृष्ठ नहीं मिला</span> */}</h1>
             </div>
           </div>
         </section>

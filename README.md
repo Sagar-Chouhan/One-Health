@@ -4,6 +4,95 @@ OneHealth is a volunteer registration, supervision, and field-event reporting
 platform. The backend is a FastAPI application backed by PostgreSQL, and the
 frontend is a React/Vite web application.
 
+COHV frontend code lives in `frontend/src/features/cohv-module`; its routes,
+dashboard, reports, resources, and COHV forms are grouped together. Shared
+authentication screens, attachment/record components, utilities, and layout
+remain under `frontend/src`.
+`Masters` and `DummyModule` are separate features. The corresponding Python
+package is `backend/app/cohv_module`, imported as `app.cohv_module`.
+
+Shared backend master-data lookups live in `backend/app/master_module`, including
+`locations`, `departments`, and `lookups`. COHV services reuse these repositories;
+master lookup routes are registered once through `master_module.shared`.
+Existing API URLs and database tables remain unchanged.
+
+Shared authentication, OTP, password recovery, and access dependencies live in
+`backend/app/auth`, imported as `app.auth` by COHV and shared master APIs.
+
+Backend composition is handled by `app.main.create_app()` and `app.api`.
+`app.main:app` remains the Uvicorn entry point. Startup compatibility checks
+live in `database/lifecycle.py`; legacy media URL adapters and mount setup
+live in `common/media.py`. Authentication uses the current request's application
+instead of importing a global `app`, so application instances and dependency
+overrides remain independent.
+
+District and Master HTTP routers delegate to `DistrictService` and `MasterService`.
+Their `get_district_service` and `get_master_service` dependencies can be replaced
+with FastAPI dependency overrides. District authentication delegates to
+`DistrictAuthService`, with SQL in `auth/district_repository.py` and replaceable
+repository, clock, and token generator. Master feature handlers are registered
+in the service layer; generic persistence does not import COHV services.
+`master_module/participants.py` owns supervisor/volunteer administration use cases.
+
+Shared upload validation, storage and attachment queries live in
+`common/attachments.py`, and HTTP access checks in `common/attachment_routes.py`.
+Existing COHV attachment imports remain compatible. Shared report builders live
+in `common/reporting.py`, accepting volunteer IDs already authorized by the
+calling portal. Shared dashboard response models live in
+`common/dashboard_schemas.py`. Routes, payloads and database schema are preserved.
+
+District nodal APIs live in `backend/app/district_module`, with login/logout in
+`backend/app/auth/district.py`. Apply
+`backend/db/migrations/2026_12_18_master_admin_district_scope.sql` to existing
+databases before using them. District accounts use `master_admin_account`:
+`email` is the login username, `password_hash` must be generated with
+`app.core.security.hash_pin`, `role_id` must reference the active `DISTRICT_ADMIN`
+role in `role_master`, and `district_lgd_code` must reference an active district.
+Accounts can be managed from Super Admin > Master Admin Account using the
+existing `/api/masters/master_admin_account` create/list/detail/edit/delete API.
+District accounts may use a username or email; Super Admin accounts require an
+email address. Passwords are hashed automatically, omitted from records and
+audit data, and optional when editing. Credential, role, district, or status
+changes revoke the account's sessions. A signed-in Super Admin cannot delete,
+deactivate, or remove their own Super Admin role. The migration adds district
+mapping and edit version tracking; it does not create credentials.
+
+Master account responses include `role_name`, district/state names and
+`display_values`; clients render these labels instead of resolving role IDs
+from form dropdowns. Catalog `column_labels` supplies presentation headings.
+Role authorization uses the active database role code, so numeric role IDs are
+not hardcoded. Shared account-session policy lives in `app.auth.admin_sessions`,
+and reusable record persistence/validation lives in `master_module.record_store`.
+Account services use these public helpers without importing the master CRUD
+dispatcher. Account display queries are batched in `accounts_repository`.
+
+`POST /api/auth/district/login` accepts `username` (or `email`) and `password`,
+and returns a bearer token plus the account's role ID and district profile.
+Use that token for `/api/district/me`, `/me/summary`, `/me/supervisors`,
+`/me/supervisor-performance` (the additional supervisor graph), `/me/volunteers`
+(`/me/team` alias), `/me/registrations`, `/me/alerts`, `/me/verifications`, and
+`/me/reports/{report_type}` under `/api/district`. Supervisor and volunteer detail
+routes accept their IDs after their collection URL. Activity APIs accept
+`from_date` and `to_date`; list APIs accept `page` and `page_size` (maximum 100).
+All district data is scoped to the signed-in account's state and district,
+including reports and supervisor team counts. Cross-district detail IDs return
+404. `POST /api/auth/district/logout` revokes the session. `/me/stories` provides
+the district-scoped success-story feed.
+
+The district frontend lives in `frontend/src/features/district-module`. Choose
+District Nodal on the main login screen to use a `master_admin_account` district
+account. Routes are `/district-dashboard`, `/district-team`, `/district-approvals`,
+`/district-reports`, and `/district-resources`. The dashboard reuses the supervisor
+map, volunteer chart, KPI cards and report exports, and adds a supervisor activity
+graph. Team views show supervisors and paginated volunteers, with supervisor
+drill-down and profile details. Approval tabs display district registration,
+escalation and verification status; these oversight views do not grant supervisor
+write permissions. Reports include PDF/CSV exports. Authenticated data uses RTK
+Query, with complete paginated loading for the district map and chart.
+
+Frontend authentication and API state use Redux Toolkit and RTK Query under
+`frontend/src/store`.
+
 This document explains **what each API does, why it exists, when it is used,
 what it accepts, and what it returns**. It is intended for frontend
 developers, backend developers, testers, and anyone integrating another client
@@ -554,10 +643,10 @@ block_lgd_code=5208
 }
 ```
 
-### `GET /api/supervisors?cohv_type=Public%20Health&state_lgd_code=36&district_lgd_code=694`
+### `GET /api/supervisors?department_id=1&state_lgd_code=36&district_lgd_code=694`
 
 **Why:** Populates the Reporting Supervisor field in volunteer registration.
-It returns supervisors eligible for the selected COHV type, state, and
+It returns supervisors eligible for the selected department ID, state, and
 district.
 
 **Response:**
@@ -569,7 +658,8 @@ district.
     "supervisor_code": "SUP-26-0001",
     "supervisor_name": "Example Supervisor",
     "designation": "Block Supervisor",
-    "cohv_type": "Public Health"
+    "department_id": 1,
+    "department_name": "Public Health Department"
   }
 ]
 ```

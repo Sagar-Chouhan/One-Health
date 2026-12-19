@@ -13,7 +13,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
-from app.modules.auth.dependencies import get_current_volunteer_id
+from app.auth.dependencies import get_current_volunteer_id
 
 
 @pytest.fixture

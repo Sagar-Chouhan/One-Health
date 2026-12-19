@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Early Warning — One Health Portal</title>
+<script>
+/* A department login sees only its own department page */
+try { var s = JSON.parse(sessionStorage.getItem('oh_session') || '{}'); if (s && s.role === 'ministry' && s.ministry) location.replace('ministry.html?id=' + s.ministry); } catch (e) {}
+</script>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="alternate icon" href="assets/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/portal.css?v=13">
+<link rel="stylesheet" href="assets/data-page.css?v=6">
+<link rel="stylesheet" href="assets/early-warning.css?v=4">
+<style>
+/* Early Warning page — only the title band; the map styles are in assets/early-warning.css */
+.band-main{margin-top:12px}
+.band-main h1{font-size:1.75rem}
+.band-main h1 .hi{margin-top:2px;font-size:.9375rem}
+.content>.sec-h:first-child{margin-top:8px}
+@media (max-width:767px){ .band-main h1{font-size:1.375rem} }
+</style>
+</head>
+<body>
+<div id="shell-top" data-active="early"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></symbol>
+  <symbol id="i-shrink" viewBox="0 0 24 24"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></symbol>
+  <symbol id="i-zin" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+  <symbol id="i-zout" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-fit" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><rect width="8" height="8" x="8" y="8" rx="1"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+</svg>
+
+<main id="main">
+  <section class="band">
+    <div class="wrap band-slim">
+      <div class="band-top">
+        <ol class="crumb" aria-label="Breadcrumb">
+          <li><a href="dashboard.html" aria-label="Home"><svg class="i"><use href="#i-home"/></svg></a></li>
+          <li aria-hidden="true"><svg class="i"><use href="#i-chev"/></svg></li>
+          <li aria-current="page">Early Warning</li>
+        </ol>
+        <span class="stamp"><svg class="i"><use href="#i-clock"/></svg>Last updated: 01 Oct 2026, 10:30 IST</span>
+      </div>
+      <div class="band-main">
+        <h1>Early Warning &amp; Prediction Alerts <span class="hi">पूर्व चेतावनी और पूर्वानुमान अलर्ट</span></h1>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap content">
+    <section class="card mcard" id="mapcard" aria-labelledby="ew-title">
+      <!-- 1. Where we are, and the two tools -->
+      <div class="mhead">
+        <div class="mttl"><span class="mico" aria-hidden="true"><svg class="i"><use href="#i-alert"/></svg></span><span class="mt"><b id="ew-title">Early Warning &amp; Prediction Alerts</b><small class="hi">पूर्व चेतावनी और पूर्वानुमान अलर्ट</small></span></div>
+        <p class="mscope" id="m-scope"></p>
+        <div class="mtools">
+          <button class="tbtn" type="button" id="m-ftoggle" aria-expanded="true" aria-controls="m-filters"><svg class="i"><use href="#i-filter"/></svg>Hide filters</button>
+          <button class="tbtn" type="button" id="m-fs" aria-pressed="false"><svg class="i"><use href="#i-expand"/></svg>Full screen</button>
+        </div>
+      </div>
+      <!-- 2. Filters, one row. They change the map at once. -->
+      <div class="mbar" id="m-filters">
+        <label class="fl"><span>State / Union territory</span><select id="m-state"></select></label>
+        <label class="fl"><span>Disease</span><select id="m-dis"></select></label>
+        <label class="fl"><span>Alert level</span><select id="m-level"></select></label>
+        <label class="fl"><span>Forecast period</span><select id="m-period"></select></label>
+        <button class="b sec" type="button" id="m-reset"><svg class="i"><use href="#i-reset"/></svg>Reset</button>
+      </div>
+      <!-- 3. The map with its legend, and the list beside it -->
+      <div class="mbody" id="mpanel">
+        <div class="mmap">
+          <div class="mtitle">
+            <div><h3 id="m-title"></h3><p id="m-cap"></p></div>
+            <p class="mcount" id="m-count" role="status"></p>
+          </div>
+          <div class="mtop" id="m-top">
+            <button class="tbtn" type="button" id="m-back" hidden><svg class="i"><use href="#i-back"/></svg><span>Back to India</span></button>
+            <label class="fl inline" id="m-lsel-wrap"><span class="sr">Map shows</span><select id="m-lsel"></select></label>
+          </div>
+          <div class="mapbox">
+            <div id="map" role="img"></div>
+            <div class="mlayers" id="m-layers" role="radiogroup" aria-labelledby="lay-lbl"></div>
+            <div class="mzoom" role="group" aria-label="Zoom">
+              <button type="button" id="m-zin" aria-label="Zoom in" title="Zoom in"><svg class="i"><use href="#i-zin"/></svg></button>
+              <button type="button" id="m-zout" aria-label="Zoom out" title="Zoom out"><svg class="i"><use href="#i-zout"/></svg></button>
+              <button type="button" id="m-zfit" aria-label="Fit the whole map" title="Fit the whole map"><svg class="i"><use href="#i-fit"/></svg></button>
+            </div>
+          </div>
+          <div class="lgd" aria-label="Legend">
+            <div class="lg-line"><span class="lg-l">Colour</span><ul class="lg-steps" id="lg-colour"></ul></div>
+            <div class="lg-line"><span class="lg-l">Circles</span><ul class="lg-pts" id="lg-circles"></ul></div>
+            <div class="lg-line"><span class="lg-l">Also show</span><span class="lg-chk">
+              <label class="chk" id="rv-wrap"><input type="checkbox" id="m-rivers" checked><span class="rv"></span>Rivers</label>
+              <label class="chk"><input type="checkbox" id="m-lines" checked>State lines and names</label></span></div>
+          </div>
+        </div>
+        <aside class="mside">
+          <div class="seg" id="m-view" role="group" aria-label="What the panel shows"><button type="button" data-view="list" aria-pressed="true">States</button><button type="button" data-view="alerts" aria-pressed="false">Alerts</button></div>
+          <div id="side" aria-live="polite"></div>
+        </aside>
+      </div>
+      <div class="ch-foot"><svg class="i"><use href="#i-database"/></svg>Source: IDSP-IHIP · Bharat Pashudhan · ICAR-NIVEDI (NADRES) · Ministry of Environment, Forest and Climate Change · IMD Mausam · One Health spillover model · Rivers: Natural Earth</div>
+    </section>
+  </div>
+</main>
+
+<div id="shell-bottom"></div>
+
+<script src="assets/portal-shell.js?v=20"></script>
+<!-- Apache ECharts (Apache-2.0 licence) draws the map -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.0/echarts.min.js"></script>
+<!-- State boundaries of India -->
+<script src="assets/india-geo.js?v=2"></script>
+<!-- Major rivers of India (Natural Earth, public domain) -->
+<script src="assets/india-rivers.js?v=2"></script>
+<script src="assets/early-warning-page.js?v=5"></script>
+</body>
+</html>

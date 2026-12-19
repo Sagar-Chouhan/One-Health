@@ -1,0 +1,6 @@
+export const inputStyle = "rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm transition focus:border-[#802b48] focus:outline-none focus:ring-2 focus:ring-[#802b48]/20 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500";
+export const buttonStyle = "rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-800 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#802b48] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
+export const primaryStyle = "rounded-lg bg-[#802b48] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#6d243d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#802b48] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
+export const dangerStyle = "rounded-lg border border-red-200 bg-white px-3 py-2 text-sm font-semibold text-red-800 transition hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
+
+export const label = (field) => field.replace(/_lgd_/g, "_LGD_").replace(/_/g, " ").replace(/^./, (char) => char.toUpperCase());

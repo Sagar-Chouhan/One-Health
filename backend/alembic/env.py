@@ -1,7 +1,7 @@
 from logging.config import fileConfig
 from app.database.base import Base
 from app.database.session import DATABASE_URL
-from app.modules.volunteers.models import VolunteerRegistration  # noqa: F401 - registers the table
+from app.cohv_module.volunteers.models import VolunteerRegistration  # noqa: F401 - registers the table
 
 from sqlalchemy import engine_from_config
 from sqlalchemy import pool

@@ -2,7 +2,10 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Icon } from "../../lib/icons.jsx";
 import { useToast } from "../../shell/ToastContext.jsx";
-import { clearSession, getSession } from "../../lib/session.js";
+import { clearSession } from "../../lib/session.js";
+import { useSelector } from "react-redux";
+import { selectSession } from "../../store/authSlice.js";
+import { apiAuthPost } from "../../lib/api.js";
 
 function GovStrip() {
   const toast = useToast();
@@ -30,26 +33,61 @@ function GovStrip() {
   };
 
   return (
-    <div className="gov">
-      <div className="wrap">
-        <div className="gov-l">
-          <img src="/assets/img/emblem-white.png" alt="" />
-          <span className="hi">भारत सरकार</span>
-          <span className="sep" aria-hidden="true" />
-          <b className="en">Government of India</b>
+    <div className="bg-[#0b1626] text-slate-200 text-xs py-1.5 px-4 md:px-8 border-b border-slate-800">
+      <div className="w-full flex items-center justify-between gap-4">
+        <div className="flex items-center gap-2.5">
+          <img className="h-5 w-auto" src="/assets/img/emblem-white.png" alt="Emblem of India" />
+          {/* <span className="font-['Noto_Sans_Devanagari']">भारत सरकार</span> */}
+          {/* <span className="w-px h-3.5 bg-white/30 hidden sm:block" aria-hidden="true" /> */}
+          <b className="font-semibold text-white">Government of India</b>
         </div>
-        <div className="gov-r">
-          <a className="hide-sm" href="#main">Skip to main content</a>
-          <span className="div hide-sm" aria-hidden="true" />
-          <span className="fs" role="group" aria-label="Text size">
-            <button aria-pressed={fs === "sm"} aria-label="Smaller text" onClick={() => pickSize("sm")}>A-</button>
-            <button aria-pressed={fs === ""} aria-label="Normal text" onClick={() => pickSize("")}>A</button>
-            <button aria-pressed={fs === "lg"} aria-label="Larger text" onClick={() => pickSize("lg")}>A+</button>
+        <div className="flex items-center gap-2 text-xs">
+          <a className="hidden md:inline text-slate-300 hover:text-white transition-colors" href="#main">
+            Skip to main content
+          </a>
+          <span className="w-px h-3.5 bg-white/20 hidden md:block" aria-hidden="true" />
+          <span className="flex items-center gap-0.5" role="group" aria-label="Text size">
+            <button
+              className={`px-1.5 py-0.5 rounded font-semibold cursor-pointer border-0 ${
+                fs === "sm" ? "bg-white/20 text-white" : "text-slate-300 hover:text-white bg-transparent"
+              }`}
+              aria-pressed={fs === "sm"}
+              aria-label="Smaller text"
+              onClick={() => pickSize("sm")}
+            >
+              A-
+            </button>
+            <button
+              className={`px-1.5 py-0.5 rounded font-semibold cursor-pointer border-0 ${
+                fs === "" ? "bg-white/20 text-white" : "text-slate-300 hover:text-white bg-transparent"
+              }`}
+              aria-pressed={fs === ""}
+              aria-label="Normal text"
+              onClick={() => pickSize("")}>
+              A
+            </button>
+            <button
+              className={`px-1.5 py-0.5 rounded font-semibold cursor-pointer border-0 ${
+                fs === "lg" ? "bg-white/20 text-white" : "text-slate-300 hover:text-white bg-transparent"
+              }`}
+              aria-pressed={fs === "lg"}
+              aria-label="Larger text"
+              onClick={() => pickSize("lg")}>
+              A+
+            </button>
           </span>
-          <span className="div fs-div" aria-hidden="true" />
-          <span className="lang" role="group" aria-label="Language">
-            <button aria-pressed="true">English</button>
-            <button className="hi" aria-pressed="false" onClick={() => toast("हिन्दी संस्करण — preview only")}>हिन्दी</button>
+          <span className="w-px h-3.5 bg-white/20" aria-hidden="true" />
+          <span className="flex items-center gap-1" role="group" aria-label="Language">
+            <button className="px-1.5 py-0.5 rounded font-bold text-white bg-transparent border-0 cursor-pointer" aria-pressed="true">
+              English
+            </button>
+            {/* <button
+              className="px-1.5 py-0.5 rounded font-['Noto_Sans_Devanagari'] text-slate-300 hover:text-white bg-transparent border-0 cursor-pointer"
+              aria-pressed="false"
+              onClick={() => toast("हिन्दी संस्करण — preview only")}
+            >
+              हिन्दी
+            </button> */}
           </span>
         </div>
       </div>
@@ -64,47 +102,114 @@ const SUP_TABS = [
   { key: "resources", label: "Resources", to: "/supervisor-resources" },
 ];
 
+const DISTRICT_TABS = [
+  { key: "district-dashboard", label: "Dashboard", to: "/district-dashboard" },
+  { key: "district-team", label: "Supervisors & COHVs", to: "/district-team" },
+  { key: "district-approvals", label: "Approvals", to: "/district-approvals" },
+  { key: "district-reports", label: "Reports", to: "/district-reports" },
+  { key: "resources", label: "Resources", to: "/district-resources" },
+];
+
 export default function Header({ mode, active }) {
   const toast = useToast();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const login = mode === "login";
-  const session = login ? {} : getSession();
+  const currentSession = useSelector(selectSession);
+  const session = login ? {} : currentSession;
+  const district = mode === "district";
+  const tabs = district ? DISTRICT_TABS : SUP_TABS;
+  const home = district ? "/district-dashboard" : "/supervisor-dashboard";
 
-  const signOut = () => clearSession();
+  const signOut = async (event) => {
+    event?.preventDefault();
+    if (district) {
+      try { await apiAuthPost("/api/auth/district/logout"); }
+      catch (error) {
+        if (![401, 403].includes(error.status)) { toast("Could not sign out. Please try again."); return; }
+      }
+    }
+    clearSession();
+    navigate("/", { replace: true });
+  };
 
   return (
     <>
       <GovStrip />
-      <header className="mast">
-        <div className="wrap">
+      <header className="bg-white border-b border-[#e2dad5] py-3.5 px-4 md:px-8">
+        <div className="w-full flex items-center justify-between gap-5">
           {!login && (
-            <button className="ibtn menu-btn" aria-label="Open menu" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
+            <button
+              className="lg:hidden w-9.5 h-9.5 rounded-md border border-[#e2dad5] bg-white text-slate-600 flex items-center justify-center cursor-pointer shrink-0"
+              aria-label="Open menu"
+              aria-expanded={open}
+              onClick={() => setOpen((value) => !value)}
+            >
               <Icon name={open ? "x" : "menu"} />
             </button>
           )}
-          <div className="mast-logos">
-            <Link className="oh" to={login ? "/" : "/supervisor-dashboard"} aria-label="One Health — Home">
-              <svg viewBox="0 0 64 64" aria-hidden="true">
-                <circle cx="22" cy="24" r="14" fill="#b85c78" opacity="0.85" />
-                <circle cx="42" cy="24" r="14" fill="#f97316" opacity="0.85" />
-                <circle cx="32" cy="42" r="14" fill="#22c55e" opacity="0.85" />
-              </svg>
-              <span><b>ONE HEALTH</b><small>Integrated Surveillance Portal · India</small></span>
+          <div className="flex items-center gap-3 min-w-0">
+            <Link
+              className="brand-link flex items-center gap-3 text-slate-900 !no-underline hover:!no-underline focus:!no-underline group"
+              style={{ textDecoration: "none" }}
+              to={login ? "/" : home}
+              aria-label="One Health — Home"
+            >
+              <img
+                className="w-12 h-12 shrink-0 object-contain drop-shadow-xs group-hover:scale-105 transition-transform"
+                src="/assets/logos/logo.png"
+                alt="SETU"
+              />
+              <span className="!no-underline" style={{ textDecoration: "none" }}>
+                <b className="block font-extrabold text-base md:text-lg text-slate-900 tracking-wide leading-tight !no-underline" style={{ textDecoration: "none" }}>
+                  SETU
+                </b>
+                <small className="block text-xs text-slate-500 mt-0.5 !no-underline" style={{ textDecoration: "none" }}>
+                  Bridging the Silos
+                </small>
+              </span>
             </Link>
           </div>
-          <div className="mast-r">
-            <div className="partners-top">
-              <img src="/assets/img/nohm.png" alt="National One Health Mission" />
-              <img className="emblem-mast" src="/assets/img/emblem.png" alt="Government of India" />
+          <div className="flex items-center gap-3 ml-auto">
+            <div className="hidden lg:flex items-center gap-3 pr-2 border-r border-[#e2dad5]">
+              <img
+                className="w-auto object-contain"
+                style={{ height: "38px", maxHeight: "38px" }}
+                src="/assets/img/emblem.png"
+                alt="Government of India"
+              />
+              <img
+                className="w-auto object-contain"
+                style={{ height: "38px", maxHeight: "38px" }}
+                src="/assets/img/ncdc.png"
+                alt="National Centre for Disease Control"
+              />
             </div>
             {login ? (
-              <Link className="mast-link" to="/"><Icon name="back" />Public portal</Link>
+              <Link
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-md border border-[#d1d5db] bg-white text-slate-800 text-xs font-semibold hover:bg-slate-50 hover:border-slate-400 transition-all no-underline"
+                to="/"
+              >
+                <Icon name="back" className="w-4 h-4 text-slate-600" />
+                Public portal
+              </Link>
             ) : (
-              <div className="user">
-                <span className="avatar" aria-hidden="true">SV</span>
-                <div className="who"><b>COHV Supervisor</b><small>{session.title || "Supervisor"}</small></div>
-                <Link className="ibtn" to="/" id="logout" aria-label="Sign out" title="Sign out" onClick={signOut}>
+              <div className="flex items-center gap-2.5">
+                <span className="w-9 h-9 rounded-full bg-[#b85c78] text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-xs" aria-hidden="true">
+                  {district ? "DN" : "SV"}
+                </span>
+                <div className="hidden sm:block text-left leading-tight">
+                  <b className="block text-xs font-bold text-slate-900 leading-tight">{district ? "District Nodal Officer" : "COHV Supervisor"}</b>
+                  <small className="block text-[11px] text-slate-500">{session.title || "Supervisor"}</small>
+                </div>
+                <Link
+                  className="w-9 h-9 rounded-md border border-[#e2dad5] hover:border-slate-400 bg-white text-slate-600 hover:text-slate-900 flex items-center justify-center transition-all cursor-pointer no-underline shrink-0"
+                  to="/"
+                  id="logout"
+                  aria-label="Sign out"
+                  title="Sign out"
+                  onClick={signOut}
+                >
                   <Icon name="logout" />
                 </Link>
               </div>
@@ -113,17 +218,49 @@ export default function Header({ mode, active }) {
         </div>
       </header>
       {login ? (
-        <div className="nav-line" aria-hidden="true" />
+        <div className="h-1 bg-[#802b48] w-full" aria-hidden="true" />
       ) : (
-        <nav className={`nav${open ? " open" : ""}`} aria-label="Main">
-          <div className="wrap">
-            <div className="tabs">
-              {SUP_TABS.map((tab) => tab.to ? (
-                <Link key={tab.key} to={tab.to} aria-current={tab.key === active ? "page" : undefined}>{tab.label}</Link>
-              ) : (
-                <a key={tab.key} href="#" onClick={(event) => { event.preventDefault(); toast(`${tab.label} — next screen`); }}>{tab.label}</a>
-              ))}
-              <a className="m-only" href="#" onClick={(event) => { event.preventDefault(); signOut(); navigate("/"); }}>Sign out</a>
+        <nav className={`bg-[#b85c78] px-4 md:px-8 shadow-xs ${open ? "block" : "hidden lg:block"}`} aria-label="Main">
+          <div className="w-full flex items-center">
+            <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-1 w-full py-1">
+              {tabs.map((tab) =>
+                tab.to ? (
+                  <Link
+                    key={tab.key}
+                    to={tab.to}
+                    className={`inline-flex items-center gap-2 h-11 px-4 text-sm font-medium rounded-md transition-colors whitespace-nowrap no-underline cursor-pointer ${
+                      tab.key === active
+                        ? "bg-[#8a3f57] !text-white font-bold shadow-inner"
+                        : "text-white hover:bg-black/10"
+                    }`}
+                    aria-current={tab.key === active ? "page" : undefined}
+                  >
+                    {tab.label}
+                  </Link>
+                ) : (
+                  <a
+                    key={tab.key}
+                    href="#"
+                    className="inline-flex items-center gap-2 h-11 px-4 text-white text-sm font-medium rounded-md hover:bg-black/10 transition-colors whitespace-nowrap no-underline cursor-pointer"
+                    onClick={(event) => {
+                      event.preventDefault();
+                      toast(`${tab.label} — next screen`);
+                    }}
+                  >
+                    {tab.label}
+                  </a>
+                )
+              )}
+              <a
+                className="lg:hidden inline-flex items-center gap-2 h-11 px-4 text-white text-sm font-medium rounded-md hover:bg-black/10 transition-colors whitespace-nowrap no-underline cursor-pointer"
+                href="#"
+                onClick={(event) => {
+                  event.preventDefault();
+                  signOut(event);
+                }}
+              >
+                Sign out
+              </a>
             </div>
           </div>
         </nav>

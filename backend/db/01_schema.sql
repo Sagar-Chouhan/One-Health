@@ -231,6 +231,19 @@ CREATE TABLE population_type_master (
     CONSTRAINT uq_population_type UNIQUE (sector_code, population_type_name)
 );
 
+-- Sub-categories belonging to specific population types (e.g. Cattle under Livestock)
+CREATE TABLE population_subcategory_master (
+    subcategory_id        SMALLINT     GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    population_type_id    SMALLINT     NOT NULL REFERENCES population_type_master (population_type_id),
+    subcategory_name      VARCHAR(100) NOT NULL,
+    is_other              BOOLEAN      NOT NULL DEFAULT FALSE,
+    sort_order            SMALLINT     NOT NULL DEFAULT 0,
+    is_active             BOOLEAN      NOT NULL DEFAULT TRUE,
+    created_at            TIMESTAMPTZ  NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at            TIMESTAMPTZ  NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX ix_population_subcategory_type ON population_subcategory_master (population_type_id);
+
 CREATE TABLE alert_category_master (
     alert_category_id    SMALLINT      GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     alert_category_name  VARCHAR(100)  NOT NULL UNIQUE,
@@ -268,7 +281,7 @@ CREATE TABLE cohv_institution_type_master (
 -- Section E: referral facility, per stream.
 CREATE TABLE referral_facility_master (
     referral_facility_id    SMALLINT     GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    referral_stream         VARCHAR(10)  NOT NULL CHECK (referral_stream IN ('HUMAN', 'ANIMAL')),
+    referral_stream         VARCHAR(20)  NOT NULL CHECK (referral_stream IN ('HUMAN', 'ANIMAL', 'ENVIRONMENT', 'FOREST')),
     referral_facility_name  VARCHAR(100) NOT NULL,
     is_other                BOOLEAN      NOT NULL DEFAULT FALSE,
     sort_order              SMALLINT     NOT NULL DEFAULT 0,
@@ -536,6 +549,7 @@ CREATE TABLE event_report (
     total_visits         INTEGER      NOT NULL CHECK (total_visits >= 0),
     population_type_id   SMALLINT     NOT NULL REFERENCES population_type_master (population_type_id),
     population_other     VARCHAR(200),
+    subcategory_id       INTEGER      REFERENCES population_subcategory_master (subcategory_id),
     description          TEXT,                            -- attachment caption, optional
     observations         TEXT,                            -- 250-word cap enforced in API
     action_taken         TEXT,
@@ -624,13 +638,14 @@ CREATE TABLE referral (
     client_ref            VARCHAR(64),
     device_id             VARCHAR(50),
 
-    referral_stream       VARCHAR(10)  NOT NULL CHECK (referral_stream IN ('HUMAN', 'ANIMAL')),
+    referral_stream       VARCHAR(20)  NOT NULL CHECK (referral_stream IN ('HUMAN', 'ANIMAL', 'ENVIRONMENT', 'FOREST')),
     referral_facility_id  SMALLINT     NOT NULL,
     event_report_id       BIGINT       REFERENCES event_report (event_report_id),
     village_lgd_code      INTEGER      NOT NULL REFERENCES village_master (village_lgd_code),
     event_date            DATE         NOT NULL,
     referral_date         DATE         NOT NULL,
     reason                TEXT,
+    description           TEXT,
     is_followed_up        BOOLEAN      NOT NULL DEFAULT FALSE,
     followed_up_at        TIMESTAMPTZ,
 
@@ -641,7 +656,7 @@ CREATE TABLE referral (
 
     captured_at           TIMESTAMPTZ  NOT NULL DEFAULT CURRENT_TIMESTAMP,
     verification_status   VARCHAR(30)  NOT NULL DEFAULT 'SUBMITTED'
-        CHECK (verification_status IN ('SUBMITTED', 'UNDER_REVIEW', 'VERIFIED', 'RETURNED', 'ESCALATED', 'CLOSED')),
+        CHECK (verification_status IN ('SUBMITTED', 'UNDER_REVIEW', 'VERIFIED', 'RETURNED', 'ESCALATED', 'CLOSED', 'EDITED')),
     created_at            TIMESTAMPTZ  NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at            TIMESTAMPTZ  NOT NULL DEFAULT CURRENT_TIMESTAMP,
     -- facility must belong to the chosen stream
@@ -695,6 +710,7 @@ CREATE TABLE awareness_activity (
     topic_other            VARCHAR(200),
     department_id          SMALLINT     REFERENCES department_master (department_id),
     department_other       VARCHAR(200),
+    description            TEXT,
 
     latitude               NUMERIC(9,6) CHECK (latitude BETWEEN -90 AND 90),
     longitude              NUMERIC(9,6) CHECK (longitude BETWEEN -180 AND 180),
@@ -703,7 +719,7 @@ CREATE TABLE awareness_activity (
 
     captured_at            TIMESTAMPTZ  NOT NULL DEFAULT CURRENT_TIMESTAMP,
     verification_status    VARCHAR(30)  NOT NULL DEFAULT 'SUBMITTED'
-        CHECK (verification_status IN ('SUBMITTED', 'UNDER_REVIEW', 'VERIFIED', 'RETURNED', 'ESCALATED', 'CLOSED')),
+        CHECK (verification_status IN ('SUBMITTED', 'UNDER_REVIEW', 'VERIFIED', 'RETURNED', 'ESCALATED', 'CLOSED', 'EDITED')),
     created_at             TIMESTAMPTZ  NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at             TIMESTAMPTZ  NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT uq_awareness_client_ref UNIQUE (volunteer_id, client_ref)
@@ -727,7 +743,7 @@ CREATE TABLE training_attended (
 
     captured_at            TIMESTAMPTZ  NOT NULL DEFAULT CURRENT_TIMESTAMP,
     verification_status    VARCHAR(30)  NOT NULL DEFAULT 'SUBMITTED'
-        CHECK (verification_status IN ('SUBMITTED', 'UNDER_REVIEW', 'VERIFIED', 'RETURNED', 'ESCALATED', 'CLOSED')),
+        CHECK (verification_status IN ('SUBMITTED', 'UNDER_REVIEW', 'VERIFIED', 'RETURNED', 'ESCALATED', 'CLOSED', 'EDITED')),
     created_at             TIMESTAMPTZ  NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at             TIMESTAMPTZ  NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT uq_training_attended_client_ref UNIQUE (volunteer_id, client_ref)
@@ -750,7 +766,7 @@ CREATE TABLE training_imparted (
 
     captured_at            TIMESTAMPTZ  NOT NULL DEFAULT CURRENT_TIMESTAMP,
     verification_status    VARCHAR(30)  NOT NULL DEFAULT 'SUBMITTED'
-        CHECK (verification_status IN ('SUBMITTED', 'UNDER_REVIEW', 'VERIFIED', 'RETURNED', 'ESCALATED', 'CLOSED')),
+        CHECK (verification_status IN ('SUBMITTED', 'UNDER_REVIEW', 'VERIFIED', 'RETURNED', 'ESCALATED', 'CLOSED', 'EDITED')),
     created_at             TIMESTAMPTZ  NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at             TIMESTAMPTZ  NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT uq_training_imparted_client_ref UNIQUE (volunteer_id, client_ref)
