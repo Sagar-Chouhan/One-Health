@@ -612,6 +612,12 @@ def insert_attachments(
         sp = item.get("storage_path") or ""
         item["file_url"] = f"/api/attachments/{item['attachment_id']}"
         item["url"] = f"/uploads/{sp}" if sp else item["file_url"]
+        if item.get("file_kind") == "IMAGE" and sp:
+            try:
+                from app.common.thumbnails import ensure_thumbnail
+                ensure_thumbnail(item["attachment_id"], settings.UPLOAD_DIR.resolve() / sp)
+            except Exception as exc:
+                logger.warning("Pre-generating thumbnail failed for %s: %s", item["attachment_id"], exc)
         created.append(item)
 
     return created

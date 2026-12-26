@@ -8,9 +8,9 @@ export default function Footer({ mode }) {
   return (
     <>
       {!isLogin && (
-        <section className="bg-white border-t border-[#e2dad5] mt-12 py-4 px-4 md:px-8" aria-label="In coordination with">
+        <section className="bg-white border-t border-[#e2dad5] mt-12 py-4 px-4 md:px-8" aria-label="National Centre for Disease Control">
           <div className="w-full flex items-center justify-center gap-4 text-xs text-slate-500">
-            <span className="font-medium text-slate-600">In coordination with</span>
+            <span className="font-medium text-slate-600">National Centre for Disease Control</span>
             <div className="flex items-center gap-3.5">
                    <img className="h-8 w-auto object-contain" src="/assets/img/ncdc.png" alt="National Centre for Disease Control" />
             </div>

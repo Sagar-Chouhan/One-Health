@@ -1,6 +1,7 @@
-import React from "react";
+import React, { useEffect } from "react";
 import AttachmentViewer from "./AttachmentViewer.jsx";
 import { useApiQuery } from "@/store/api.js";
+import { formatDateCell, formatDateDMY } from "@/lib/dateFormat.js";
 
 // Keys we never show as a generic field (internal, shown elsewhere, or replaced
 // by a resolved *_name field). Any key ending in `_id` is also hidden unless
@@ -12,6 +13,8 @@ const HIDDEN_KEYS = new Set([
   "captured_at", "latitude", "longitude", "gps_accuracy_m", "attachments",
   "photos", "videos", "documents", "volunteer_name", "volunteer_code",
   "event_report_code", "referral_code", "awareness_code", "sample_code",
+  "training_attended_code", "training_imparted_code", "story_code",
+  "meeting_code", "coverage_code",
 ]);
 const ID_WHITELIST = new Set(["linked_event_code"]);
 
@@ -53,6 +56,25 @@ const LABELS = {
   sample_type: "Sample type",
   sample_date: "Sample date",
   sample_count: "Sample count",
+  training_name: "Training",
+  training_date: "Training date",
+  venue: "Venue",
+  chaired_by: "Chaired by",
+  key_points: "Key points",
+  certificate_issued: "Certificate issued",
+  organised_by: "Organised by",
+  duration: "Duration",
+  remarks: "Remarks",
+  title: "Story title",
+  story_date: "Story date",
+  location_text: "Location",
+  one_health_issue: "One Health issue",
+  situation: "Situation",
+  outcome: "Outcome",
+  community_benefit: "Community benefit",
+  lessons_learned: "Lessons learned",
+  is_innovation: "Best practice / Innovation",
+  meeting_date: "Meeting date",
   village_name: "Village / Ward",
   gram_panchayat_name: "Gram Panchayat",
   block_name: "Block / Mandal",
@@ -68,6 +90,11 @@ const ORDER = [
   "awareness_activity", "activity_date", "people_reached", "awareness_topics",
   "topic_other", "departments", "department_other",
   "sample_type", "sample_date", "sample_count",
+  "training_name", "training_date", "venue", "chaired_by", "organised_by",
+  "duration", "certificate_issued", "key_points", "remarks",
+  "title", "story_date", "one_health_issue", "location_text", "is_innovation",
+  "situation", "outcome", "community_benefit", "lessons_learned",
+  "meeting_date",
   "referral_stream", "referral_facility", "referral_date", "reason",
   "linked_event_code", "is_followed_up", "followed_up_at",
   "description", "observations", "action_taken",
@@ -91,20 +118,42 @@ function formatValue(v) {
   if (isBlank(v)) return "—";
   if (typeof v === "boolean") return v ? "Yes" : "No";
   if (Array.isArray(v)) return v.join(", ");
-  if (looksLikeDate(v)) return String(v).split("T")[0];
+  if (looksLikeDate(v)) return formatDateDMY(v);
   return String(v);
 }
 
 // Long free-text fields rendered full-width as paragraphs.
-const LONG_FIELDS = new Set(["description", "observations", "action_taken", "reason"]);
+const LONG_FIELDS = new Set([
+  "description", "observations", "action_taken", "reason",
+  "key_points", "remarks", "situation", "outcome",
+  "community_benefit", "lessons_learned",
+]);
 
 export default function RecordDetailsModal({ record, onClose }) {
   const query = useApiQuery(`/api/supervisors/me/verifications/${record?.record_type}/${record?.record_id}`, {}, {
     auth: true, skip: !record?.record_type || !record?.record_id,
   });
+  const historyQuery = useApiQuery(`/api/supervisors/me/verifications/${record?.record_type}/${record?.record_id}/history`, {}, {
+    auth: true, skip: !record?.record_type || !record?.record_id, refetchOnMountOrArgChange: true,
+  });
   const detail = query.currentData;
+  const history = historyQuery.currentData || [];
   const loading = query.isFetching;
   const error = query.error?.message;
+
+  useEffect(() => {
+    if (!record) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") onClose?.();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [record, onClose]);
 
   if (!record) return null;
 
@@ -112,9 +161,10 @@ export default function RecordDetailsModal({ record, onClose }) {
   const code = src.record_code || record.record_code || `ID-${record.record_id}`;
   const type = record.type_label || src.record_type || "Record Details";
   const volunteer = src.volunteer_name || record.volunteer_name || "—";
-  const village = src.village_name || record.village_name || "—";
+  const village = src.village_name || record.village_name || src.location_text || src.venue || "—";
   const date =
     src.event_date || src.activity_date || src.sample_date || src.referral_date ||
+    src.training_date || src.story_date || src.meeting_date ||
     record.captured_at || src.captured_at || record.created_at || "—";
   const status = src.verification_status || record.verification_status || "—";
   const attachments = (detail && detail.attachments) || record.attachments || [];
@@ -141,31 +191,49 @@ export default function RecordDetailsModal({ record, onClose }) {
     fields = ordered.map((k) => ({ key: k, label: prettify(k), value: formatValue(detail[k]), long: LONG_FIELDS.has(k) }));
   }
 
+  const statusLabel = String(status || "—").replace(/_/g, " ");
+  const statusBadgeClass =
+    status === "VERIFIED" || status === "CLOSED"
+      ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+      : status === "RETURNED" || status === "REJECTED"
+        ? "bg-red-50 text-red-700 border-red-200"
+        : status === "ESCALATED"
+          ? "bg-amber-50 text-amber-800 border-amber-200"
+          : "bg-violet-50 text-violet-700 border-violet-200";
+
   return (
     <div
-      className="fixed inset-0 bg-slate-950/65 backdrop-blur-xs z-50 flex items-center justify-center p-4 animate-fadeIn"
+      className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6"
       onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Record details"
     >
       <div
-        className="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl flex flex-col"
+        className="bg-white rounded-2xl w-full max-w-2xl max-h-[85vh] overflow-hidden shadow-2xl border border-slate-200 flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
-        <div className="p-4.5 md:p-6 border-b border-slate-200 flex items-center justify-between bg-slate-50/50 sticky top-0">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="font-mono text-xs font-bold text-slate-500 tracking-wider">{code}</span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-teal-100 text-teal-800">
+        {/* Fixed Header */}
+        <div className="shrink-0 px-6 py-4 bg-white border-b border-slate-200 flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-mono text-xs font-bold text-slate-600 tracking-wider">{code}</span>
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide bg-teal-50 text-teal-700 border border-teal-200">
                 {type}
               </span>
+              {status && status !== "—" && (
+                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide border ${statusBadgeClass}`}>
+                  {statusLabel}
+                </span>
+              )}
             </div>
-            <h3 className="text-base md:text-lg font-extrabold text-slate-900 m-0 mt-1">
+            <h3 className="text-lg font-extrabold text-slate-900 m-0 mt-1.5 leading-tight">
               Record details
             </h3>
           </div>
           <button
             type="button"
-            className="text-slate-400 hover:text-slate-900 text-2xl leading-none cursor-pointer p-1"
+            className="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 text-xl leading-none cursor-pointer transition-colors"
             onClick={onClose}
             aria-label="Close"
           >
@@ -173,88 +241,151 @@ export default function RecordDetailsModal({ record, onClose }) {
           </button>
         </div>
 
-        {/* Content Body */}
-        <div className="p-4.5 md:p-6 flex flex-col gap-4">
+        {/* Scrollable Body */}
+        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
           {/* Metadata Grid */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
-            <div>
-              <span className="text-[10px] uppercase font-bold text-slate-500 block">Volunteer</span>
-              <span className="font-semibold text-slate-900">{volunteer}</span>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+            <div className="min-w-0">
+              <span className="text-[10px] uppercase font-bold tracking-wider text-slate-500 block mb-1">Volunteer</span>
+              <span className="font-semibold text-slate-900 block truncate" title={volunteer}>{volunteer}</span>
               {src.volunteer_code && (
-                <span className="font-mono text-[10px] text-slate-500 block">{src.volunteer_code}</span>
+                <span className="font-mono text-[10px] text-slate-500 block mt-0.5">{src.volunteer_code}</span>
               )}
             </div>
-            <div>
-              <span className="text-[10px] uppercase font-bold text-slate-500 block">Village / Loc</span>
-              <span className="font-semibold text-slate-900">{village}</span>
+            <div className="min-w-0">
+              <span className="text-[10px] uppercase font-bold tracking-wider text-slate-500 block mb-1">Village / Loc</span>
+              <span className="font-semibold text-slate-900 block truncate" title={village}>{village}</span>
             </div>
-            <div>
-              <span className="text-[10px] uppercase font-bold text-slate-500 block">Date</span>
-              <span className="font-semibold text-slate-900">{String(date).split("T")[0]}</span>
+            <div className="min-w-0">
+              <span className="text-[10px] uppercase font-bold tracking-wider text-slate-500 block mb-1">Date</span>
+              <span className="font-semibold text-slate-900 block">{formatDateDMY(date)}</span>
             </div>
-            <div>
-              <span className="text-[10px] uppercase font-bold text-slate-500 block">Status</span>
-              <span className="font-bold text-slate-800">{status}</span>
+            <div className="min-w-0">
+              <span className="text-[10px] uppercase font-bold tracking-wider text-slate-500 block mb-1">Status</span>
+              <span className="font-semibold text-slate-900 block">{statusLabel}</span>
             </div>
           </div>
 
           {/* Full volunteer-entered detail */}
-          <div className="flex flex-col gap-2">
-            <span className="text-xs font-bold text-slate-700 uppercase tracking-wide">
+          <div className="space-y-2.5">
+            <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider block">
               Submitted details
             </span>
 
             {loading && (
-              <div className="flex items-center gap-2 text-sm text-slate-500 py-4">
-                <span className="w-4 h-4 rounded-full border-2 border-slate-300 border-t-slate-600 animate-spin" />
-                Loading full details…
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-xl border border-slate-200" aria-busy="true">
+                {Array.from({ length: 6 }).map((_, idx) => (
+                  <div key={idx} className="space-y-2 animate-pulse">
+                    <div className="h-2.5 w-20 bg-slate-200 rounded" />
+                    <div className="h-4 w-3/4 bg-slate-100 rounded" />
+                  </div>
+                ))}
               </div>
             )}
 
             {error && !loading && (
-              <div className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg p-3">
+              <div className="text-xs font-medium text-red-700 bg-red-50 border border-red-200 rounded-xl p-3.5" role="alert">
                 {error}
               </div>
             )}
 
             {!loading && !error && detail && (
               fields.length ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-0 rounded-xl border border-slate-200 overflow-hidden">
+                <div className="grid grid-cols-1 sm:grid-cols-2 rounded-xl border border-slate-200 bg-white overflow-hidden">
                   {fields.map((f) => (
                     <div
                       key={f.key}
-                      className={`px-3 py-2 border-b border-slate-100 ${f.long ? "md:col-span-2" : ""}`}
+                      className={`px-4 py-3 border-b border-slate-100 ${f.long ? "sm:col-span-2 bg-slate-50/40" : ""}`}
                     >
-                      <span className="text-[10px] uppercase font-bold text-slate-500 block">{f.label}</span>
-                      <span className={`text-sm text-slate-800 ${f.long ? "whitespace-pre-wrap leading-relaxed" : "font-medium"}`}>
+                      <span className="text-[10px] uppercase font-bold tracking-wider text-slate-500 block mb-1">{f.label}</span>
+                      <span className={`text-sm text-slate-800 break-words ${f.long ? "whitespace-pre-wrap leading-relaxed" : "font-medium"}`}>
                         {f.value}
                       </span>
                     </div>
                   ))}
                   {gps && (
-                    <div className="px-3 py-2 border-b border-slate-100 md:col-span-2">
-                      <span className="text-[10px] uppercase font-bold text-slate-500 block">GPS location</span>
+                    <div className="px-4 py-3 sm:col-span-2 bg-slate-50/40">
+                      <span className="text-[10px] uppercase font-bold tracking-wider text-slate-500 block mb-1">GPS location</span>
                       <span className="text-sm text-slate-800 font-mono">{gps}</span>
                     </div>
                   )}
                 </div>
               ) : (
-                <p className="text-xs text-slate-500 italic m-0">No additional fields recorded.</p>
+                <p className="text-xs text-slate-500 italic m-0 py-2">No additional fields recorded.</p>
               )
             )}
           </div>
 
           {/* Attachments Section */}
-          <div className="flex flex-col gap-2 pt-2 border-t border-slate-200">
+          <div className="pt-4 border-t border-slate-200">
             <AttachmentViewer attachments={attachments} title="Record Attachments" requireTeamAccess />
+          </div>
+
+          {/* Verification & Escalation History */}
+          <div className="pt-4 border-t border-slate-200 space-y-2.5">
+            <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider block">
+              Verification &amp; escalation history ({history.length})
+            </span>
+            {historyQuery.isLoading ? (
+              <p className="text-xs text-slate-400 m-0">Loading history…</p>
+            ) : history.length ? (
+              <div className="space-y-2">
+                {history.map((item) => {
+                  const targetLabel = [
+                    item.target_department_name,
+                    item.target_supervisor_name,
+                    item.target_admin_name,
+                  ].filter(Boolean).join(" · ");
+                  return (
+                    <div key={item.verification_log_id} className="rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-xs">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {item.from_status && (
+                            <>
+                              <span className="font-semibold text-slate-500">{item.from_status.replaceAll("_", " ")}</span>
+                              <span className="text-slate-400">→</span>
+                            </>
+                          )}
+                          <span className="font-bold text-slate-900">{item.to_status.replaceAll("_", " ")}</span>
+                          {item.escalation_type && (
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                              {item.escalation_type === "STATE_NODAL"
+                                ? "STATE NODAL"
+                                : item.escalation_type === "DISTRICT_NODAL"
+                                  ? "DISTRICT NODAL"
+                                  : "INTER-DEPT"}
+                            </span>
+                          )}
+                        </div>
+                        <span className="text-[10px] text-slate-500">
+                          {item.changed_at ? formatDateCell(String(item.changed_at).slice(0, 16).replace("T", " ")) : "—"}
+                        </span>
+                      </div>
+                      {(item.supervisor_name || targetLabel) && (
+                        <div className="text-[11px] text-slate-500 mt-1">
+                          {item.supervisor_name ? `By ${item.supervisor_name}` : ""}
+                          {item.supervisor_department ? ` (${item.supervisor_department})` : ""}
+                          {targetLabel ? ` · To ${targetLabel}` : ""}
+                        </div>
+                      )}
+                      {item.remarks && (
+                        <p className="text-xs text-slate-700 m-0 mt-1 leading-relaxed">{item.remarks}</p>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="text-xs text-slate-400 italic m-0">No status changes recorded yet.</p>
+            )}
           </div>
         </div>
 
-        {/* Footer */}
-        <div className="p-4 border-t border-slate-200 flex justify-end bg-slate-50 rounded-b-2xl">
+        {/* Fixed Footer */}
+        <div className="shrink-0 px-6 py-3.5 border-t border-slate-200 bg-slate-50 flex items-center justify-end gap-2">
           <button
             type="button"
-            className="px-4.5 py-2 rounded-lg border border-slate-300 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 cursor-pointer"
+            className="px-5 py-2 rounded-lg border border-slate-300 text-xs font-bold text-slate-700 bg-white hover:bg-slate-100 cursor-pointer transition-colors"
             onClick={onClose}
           >
             Close

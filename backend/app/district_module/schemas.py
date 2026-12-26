@@ -115,6 +115,9 @@ class DistrictRecord(BaseModel):
     district_name: str | None = None
     record_date: date
     verification_status: str
+    escalation_count: int = 0
+    escalated_to_nodal: bool = False
+    latest_escalation_type: str | None = None
 
 
 class RecordPage(BaseModel):
