@@ -10,6 +10,8 @@ const loginPath = "/super-admin/login";
 export default function MastersPage() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
+  const table = params.get("table") || "";
+  const [revision, setRevision] = useState(0);
   const [access, setAccess] = useState(null);
   const [loadError, setLoadError] = useState("");
   const [logoutError, setLogoutError] = useState("");
@@ -34,22 +36,19 @@ export default function MastersPage() {
       return;
     }
     const controller = new AbortController();
-    let active = true;
-    const options = { signal: controller.signal };
-    Promise.all([masterRequest("/session", options), masterRequest("", options)])
-      .then(([admin, catalog]) => {
-        if (!active) return;
-        setAccess({ admin, catalog });
+    setLoadError("");
+    masterRequest("/workspace", {
+      signal: controller.signal,
+      params: new URLSearchParams({ table }),
+    })
+      .then((workspace) => {
+        if (!controller.signal.aborted) setAccess({ ...workspace, table });
       })
       .catch((error) => {
-        if (!active) return;
-        if (!handleAccessError(error)) setLoadError(error.message);
+        if (!controller.signal.aborted && !handleAccessError(error)) setLoadError(error.message);
       });
-    return () => {
-      active = false;
-      controller.abort();
-    };
-  }, [handleAccessError, signIn]);
+    return () => controller.abort();
+  }, [table, revision, handleAccessError, signIn]);
 
   async function logout() {
     setSigningOut(true);
@@ -64,16 +63,12 @@ export default function MastersPage() {
     }
   }
 
-  async function refreshCatalog() {
-    try {
-      const catalog = await masterRequest();
-      setAccess((previous) => previous && { ...previous, catalog });
-    } catch (error) {
-      handleAccessError(error);
-    }
+  function refreshCatalog() {
+    setRevision((value) => value + 1);
   }
 
-  const selected = access?.catalog.find(({ name }) => name === params.get("table")) || access?.catalog[0];
+  const selected = access?.table === table ? access.selected : null;
+  const activeName = selected?.name || table;
 
   return (
     <>
@@ -96,7 +91,7 @@ export default function MastersPage() {
                 Masters
                 <select
                   className={`${inputStyle} w-full min-w-0`}
-                  value={selected?.name ?? ""}
+                  value={activeName}
                   onChange={(event) => navigate(`?table=${event.target.value}`)}
                 >
                   {access.catalog.map(({ name, label }) => <option key={name} value={name}>{label}</option>)}
@@ -107,7 +102,7 @@ export default function MastersPage() {
                   <h2 className="border-b border-slate-100 px-4 py-3 text-sm font-bold text-slate-900">Masters</h2>
                   <ul className="max-h-[calc(100dvh-6rem)] space-y-0.5 overflow-y-auto p-2 [scrollbar-color:#cbd5e1_transparent] [scrollbar-width:thin]">
                     {access.catalog.map((master) => {
-                      const active = master.name === selected?.name;
+                      const active = master.name === activeName;
                       return (
                         <li key={master.name}>
                           <Link
@@ -123,7 +118,11 @@ export default function MastersPage() {
                   </ul>
                 </nav>
               </aside>
-              {selected && (
+              {loadError ? (
+                <p role="alert" className="text-red-800">{loadError}</p>
+              ) : !selected ? (
+                <p role="status" className="p-4 text-slate-600">Loading table...</p>
+              ) : (
                 <MasterTable key={selected.name} master={selected} onAccessError={handleAccessError} onCatalogChange={refreshCatalog} />
               )}
             </div>
@@ -134,7 +133,16 @@ export default function MastersPage() {
             <Link to={loginPath} className="mt-3 inline-block text-sm font-semibold text-[#802b48]">Back to sign in</Link>
           </div>
         ) : (
-          <p role="status" className="p-4 text-center text-sm text-slate-600">Checking Super Admin access…</p>
+          <div role="status" className="mx-auto max-w-[90rem]">
+            <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">Master Data Management</h1>
+            <p className="mt-1 text-sm text-slate-600">Loading masters...</p>
+            <div aria-hidden="true" className="mt-5 grid gap-6 motion-safe:animate-pulse lg:grid-cols-[228px_1fr]">
+              <div className="h-12 rounded-lg bg-white lg:h-80" />
+              <div className="h-80 rounded-lg bg-white p-5">
+                {[1, 2, 3, 4, 5, 6].map((row) => <div key={row} className="mb-5 h-6 rounded bg-slate-100" />)}
+              </div>
+            </div>
+          </div>
         )}
       </main>
       <ShellBottom mode="login" />

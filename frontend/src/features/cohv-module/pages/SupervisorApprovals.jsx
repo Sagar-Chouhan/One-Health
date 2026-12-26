@@ -502,7 +502,7 @@ export default function SupervisorApprovals() {
   return (
     <>
       <ShellTop mode="supervisor" active="sup-approvals" />
-      <main id="main">
+      <main id="main" className="w-full min-w-0">
         {/* Top security yellow ribbon matching screenshot */}
         <div
           style={{
@@ -525,8 +525,8 @@ export default function SupervisorApprovals() {
           </span>
         </div>
 
-        <section className="band" style={{ paddingTop: "14px", paddingBottom: "16px" }}>
-          <div className="wrap band-slim">
+        <section className="band">
+          <div className="wrap band-slim" style={{ maxWidth: "none" }}>
             <div className="band-top">
               <ol className="crumb" aria-label="Breadcrumb">
                 <li>
@@ -552,7 +552,7 @@ export default function SupervisorApprovals() {
           </div>
         </section>
 
-        <div className="wrap content" style={{ paddingTop: "16px" }}>
+        <div className="wrap content" style={{ maxWidth: "none", paddingTop: "16px" }}>
           {/* Top action bar: Segment pill buttons & New Module Entry */}
           <div
             style={{
@@ -709,7 +709,7 @@ export default function SupervisorApprovals() {
               background: "#ffffff",
               border: "1px solid #e2e8f0",
               borderRadius: "16px",
-              padding: "20px 24px",
+              padding: "clamp(12px, 1.25vw, 20px)",
               boxShadow: "0 1px 4px rgba(0,0,0,0.03)",
               marginBottom: "32px",
             }}
@@ -722,14 +722,14 @@ export default function SupervisorApprovals() {
               </h2>
             </div>
             <div style={{ overflowX: "auto" }}>
-              <table className="tbl appr-tbl" style={{ width: "100%", borderCollapse: "collapse" }}>
+              <table className="tbl appr-tbl registration-table" style={{ width: "100%", borderCollapse: "collapse", tableLayout: "fixed" }}>
                 <thead>
                   <tr style={{ background: "#f8fafc" }}>
-                    <th style={{ padding: "10px 14px", fontSize: "0.72rem", textTransform: "uppercase", color: "#64748b", fontWeight: "700" }}>Volunteer</th>
-                    <th style={{ padding: "10px 14px", fontSize: "0.72rem", textTransform: "uppercase", color: "#64748b", fontWeight: "700" }}>Village</th>
-                    <th style={{ padding: "10px 14px", fontSize: "0.72rem", textTransform: "uppercase", color: "#64748b", fontWeight: "700" }}>Registered</th>
-                    <th style={{ padding: "10px 14px", fontSize: "0.72rem", textTransform: "uppercase", color: "#64748b", fontWeight: "700" }}>Status</th>
-                    <th style={{ padding: "10px 14px", fontSize: "0.72rem", textTransform: "uppercase", color: "#64748b", fontWeight: "700" }}>Actions</th>
+                    <th scope="col">Volunteer</th>
+                    <th scope="col">Village</th>
+                    <th scope="col">Registered</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -742,7 +742,7 @@ export default function SupervisorApprovals() {
                   ) : regs.length ? (
                     pagedRegs.map((a) => (
                       <tr key={a.volunteer_id} style={{ borderBottom: "1px solid #f1f5f9" }}>
-                        <td style={{ padding: "12px 14px" }}>
+                        <td data-label="Volunteer">
                           <span className="who">
                             <span className="who-i">{initials(a.volunteer_name)}</span>
                             <span>
@@ -751,12 +751,12 @@ export default function SupervisorApprovals() {
                             </span>
                           </span>
                         </td>
-                        <td style={{ padding: "12px 14px" }}>{a.village_name || "—"}</td>
-                        <td style={{ padding: "12px 14px" }}>{fmtDate(a.created_at)}</td>
-                        <td style={{ padding: "12px 14px" }}>
+                        <td data-label="Village">{a.village_name || "—"}</td>
+                        <td data-label="Registered">{fmtDate(a.created_at)}</td>
+                        <td data-label="Status">
                           <Tag status={a.status} />
                         </td>
-                        <td style={{ padding: "12px 14px" }}>
+                        <td data-label="Actions">
                           <span className="acts">
                             {a.status === "PENDING" && (
                               <>
@@ -827,7 +827,7 @@ export default function SupervisorApprovals() {
               background: "#ffffff",
               border: "1px solid #e2e8f0",
               borderRadius: "16px",
-              padding: "20px 24px",
+              padding: "clamp(12px, 1.25vw, 20px)",
               boxShadow: "0 1px 4px rgba(0,0,0,0.03)",
               marginBottom: "32px",
             }}
@@ -896,7 +896,7 @@ export default function SupervisorApprovals() {
                   <tr style={{ background: "#ffffff" }}>
                     <th
                       style={{
-                        textAlign: "left",
+                        textAlign: "center",
                         padding: "12px 16px",
                         fontSize: "0.72rem",
                         letterSpacing: "0.05em",
@@ -911,7 +911,7 @@ export default function SupervisorApprovals() {
                     </th>
                     <th
                       style={{
-                        textAlign: "left",
+                        textAlign: "center",
                         padding: "12px 16px",
                         fontSize: "0.72rem",
                         letterSpacing: "0.05em",
@@ -925,7 +925,7 @@ export default function SupervisorApprovals() {
                     </th>
                     <th
                       style={{
-                        textAlign: "left",
+                        textAlign: "center",
                         padding: "12px 16px",
                         fontSize: "0.72rem",
                         letterSpacing: "0.05em",
@@ -939,7 +939,7 @@ export default function SupervisorApprovals() {
                     </th>
                     <th
                       style={{
-                        textAlign: "left",
+                        textAlign: "center",
                         padding: "12px 16px",
                         fontSize: "0.72rem",
                         letterSpacing: "0.05em",
@@ -953,7 +953,7 @@ export default function SupervisorApprovals() {
                     </th>
                     <th
                       style={{
-                        textAlign: "left",
+                        textAlign: "center",
                         padding: "12px 16px",
                         fontSize: "0.72rem",
                         letterSpacing: "0.05em",
@@ -968,7 +968,7 @@ export default function SupervisorApprovals() {
                     </th>
                     <th
                       style={{
-                        textAlign: "left",
+                        textAlign: "center",
                         padding: "12px 16px",
                         fontSize: "0.72rem",
                         letterSpacing: "0.05em",
@@ -982,7 +982,7 @@ export default function SupervisorApprovals() {
                     </th>
                     <th
                       style={{
-                        textAlign: "left",
+                        textAlign: "center",
                         padding: "12px 16px",
                         fontSize: "0.72rem",
                         letterSpacing: "0.05em",
@@ -996,7 +996,7 @@ export default function SupervisorApprovals() {
                     </th>
                     <th
                       style={{
-                        textAlign: "left",
+                        textAlign: "center",
                         padding: "12px 16px",
                         fontSize: "0.72rem",
                         letterSpacing: "0.05em",
@@ -1042,7 +1042,7 @@ export default function SupervisorApprovals() {
                           }}
                         >
                           {/* ALERT */}
-                          <td style={{ padding: "14px 16px", verticalAlign: "middle" }}>
+                          <td style={{ padding: "14px 16px", verticalAlign: "middle", textAlign: "center" }}>
                             <div style={{ fontWeight: "700", color: "#0f172a", fontSize: "0.88rem" }}>
                               {al.alert_name}
                             </div>
@@ -1060,7 +1060,7 @@ export default function SupervisorApprovals() {
                           </td>
 
                           {/* VOLUNTEER */}
-                          <td style={{ padding: "14px 16px", verticalAlign: "middle" }}>
+                          <td style={{ padding: "14px 16px", verticalAlign: "middle", textAlign: "center" }}>
                             <div style={{ fontWeight: "700", color: "#0f172a", fontSize: "0.88rem" }}>
                               {al.volunteer_name || "—"}
                             </div>
@@ -1070,7 +1070,7 @@ export default function SupervisorApprovals() {
                           </td>
 
                           {/* SEVERITY */}
-                          <td style={{ padding: "14px 16px", verticalAlign: "middle" }}>
+                          <td style={{ padding: "14px 16px", verticalAlign: "middle", textAlign: "center" }}>
                             <span
                               style={{
                                 display: "inline-block",
@@ -1093,7 +1093,7 @@ export default function SupervisorApprovals() {
                           <td
                             style={{
                               padding: "14px 16px",
-                              verticalAlign: "middle",
+                              verticalAlign: "middle", textAlign: "center",
                               color: "#1e293b",
                               fontSize: "0.86rem",
                               fontWeight: "500",
@@ -1106,7 +1106,7 @@ export default function SupervisorApprovals() {
                           <td
                             style={{
                               padding: "14px 16px",
-                              verticalAlign: "middle",
+                              verticalAlign: "middle", textAlign: "center",
                               color: "#334155",
                               fontSize: "0.82rem",
                               whiteSpace: "nowrap",
@@ -1116,7 +1116,7 @@ export default function SupervisorApprovals() {
                           </td>
 
                           {/* STAGE */}
-                          <td style={{ padding: "14px 16px", verticalAlign: "middle" }}>
+                          <td style={{ padding: "14px 16px", verticalAlign: "middle", textAlign: "center" }}>
                             <div style={{ fontSize: "0.76rem", color: "#64748b", fontWeight: "500" }}>
                               {al.stage}
                             </div>
@@ -1133,19 +1133,14 @@ export default function SupervisorApprovals() {
                           </td>
 
                           {/* ESCALATION STATUS */}
-                          <td style={{ padding: "14px 16px", verticalAlign: "middle" }}>
-                            <div style={{ display: "flex", flexDirection: "column", gap: "4px", alignItems: "flex-start" }}>
+                          <td style={{ padding: "14px 16px", verticalAlign: "middle", textAlign: "center" }}>
+                            <div style={{ display: "flex", flexDirection: "column", gap: "4px", alignItems: "center" }}>
                               {al.origin_scope === "RECEIVED" && (
                                 <span
                                   style={{
-                                    display: "inline-block",
-                                    padding: "2px 8px",
-                                    borderRadius: "999px",
                                     fontSize: "0.66rem",
                                     fontWeight: "800",
-                                    background: "#eff6ff",
                                     color: "#1d4ed8",
-                                    border: "1px solid #bfdbfe",
                                   }}
                                 >
                                   RECEIVED{al.escalated_from_department ? ` · ${al.escalated_from_department}` : ""}
@@ -1154,14 +1149,9 @@ export default function SupervisorApprovals() {
                               {escBadge ? (
                                 <span
                                   style={{
-                                    display: "inline-block",
-                                    padding: "2px 8px",
-                                    borderRadius: "999px",
                                     fontSize: "0.66rem",
                                     fontWeight: "800",
-                                    background: escBadge.bg,
                                     color: escBadge.color,
-                                    border: `1px solid ${escBadge.border}`,
                                   }}
                                 >
                                   {escBadge.label}
@@ -1178,8 +1168,8 @@ export default function SupervisorApprovals() {
                           </td>
 
                           {/* ACTIONS */}
-                          <td style={{ padding: "14px 16px", verticalAlign: "middle" }}>
-                            <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+                          <td style={{ padding: "14px 16px", verticalAlign: "middle", textAlign: "center" }}>
+                            <div style={{ display: "flex", gap: "8px", alignItems: "center", justifyContent: "center" }}>
                               <button
                                 type="button"
                                 onClick={() => setEscalateAlertModal(al)}
@@ -1252,7 +1242,7 @@ export default function SupervisorApprovals() {
               background: "#ffffff",
               border: "1px solid #e2e8f0",
               borderRadius: "16px",
-              padding: "20px 24px",
+              padding: "clamp(12px, 1.25vw, 20px)",
               boxShadow: "0 1px 4px rgba(0,0,0,0.03)",
               marginBottom: "32px",
             }}
@@ -1348,7 +1338,7 @@ export default function SupervisorApprovals() {
                     <th
                       style={{
                         textAlign: "left",
-                        padding: "10px 14px",
+                        padding: "10px 9px",
                         fontSize: "0.7rem",
                         letterSpacing: "0.05em",
                         textTransform: "uppercase",
@@ -1366,14 +1356,14 @@ export default function SupervisorApprovals() {
                     <th
                       style={{
                         textAlign: "left",
-                        padding: "10px 14px",
+                        padding: "10px 9px",
                         fontSize: "0.7rem",
                         letterSpacing: "0.05em",
                         textTransform: "uppercase",
                         color: "#64748b",
                         fontWeight: "700",
                         borderBottom: "1px solid #e2e8f0",
-                        minWidth: "145px",
+                        minWidth: "120px",
                       }}
                     >
                       VOLUNTEER
@@ -1381,14 +1371,14 @@ export default function SupervisorApprovals() {
                     <th
                       style={{
                         textAlign: "left",
-                        padding: "10px 14px",
+                        padding: "10px 9px",
                         fontSize: "0.7rem",
                         letterSpacing: "0.05em",
                         textTransform: "uppercase",
                         color: "#64748b",
                         fontWeight: "700",
                         borderBottom: "1px solid #e2e8f0",
-                        minWidth: "180px",
+                        minWidth: "148px",
                       }}
                     >
                       DETAILS
@@ -1396,7 +1386,7 @@ export default function SupervisorApprovals() {
                     <th
                       style={{
                         textAlign: "left",
-                        padding: "10px 14px",
+                        padding: "10px 9px",
                         fontSize: "0.7rem",
                         letterSpacing: "0.05em",
                         textTransform: "uppercase",
@@ -1410,7 +1400,7 @@ export default function SupervisorApprovals() {
                     <th
                       style={{
                         textAlign: "left",
-                        padding: "10px 14px",
+                        padding: "10px 9px",
                         fontSize: "0.7rem",
                         letterSpacing: "0.05em",
                         textTransform: "uppercase",
@@ -1424,7 +1414,7 @@ export default function SupervisorApprovals() {
                     <th
                       style={{
                         textAlign: "left",
-                        padding: "10px 14px",
+                        padding: "10px 9px",
                         fontSize: "0.7rem",
                         letterSpacing: "0.05em",
                         textTransform: "uppercase",
@@ -1438,7 +1428,7 @@ export default function SupervisorApprovals() {
                     <th
                       style={{
                         textAlign: "left",
-                        padding: "10px 14px",
+                        padding: "10px 9px",
                         fontSize: "0.7rem",
                         letterSpacing: "0.05em",
                         textTransform: "uppercase",
@@ -1452,7 +1442,7 @@ export default function SupervisorApprovals() {
                     <th
                       style={{
                         textAlign: "center",
-                        padding: "10px 14px",
+                        padding: "10px 9px",
                         fontSize: "0.7rem",
                         letterSpacing: "0.05em",
                         textTransform: "uppercase",
@@ -1466,7 +1456,7 @@ export default function SupervisorApprovals() {
                     <th
                       style={{
                         textAlign: "left",
-                        padding: "10px 14px",
+                        padding: "10px 9px",
                         fontSize: "0.7rem",
                         letterSpacing: "0.05em",
                         textTransform: "uppercase",
@@ -1504,7 +1494,7 @@ export default function SupervisorApprovals() {
                           }}
                         >
                           {/* RECORD */}
-                          <td style={{ padding: "12px 14px", verticalAlign: "middle", minWidth: "115px", width: "120px", whiteSpace: "nowrap" }}>
+                          <td style={{ padding: "10px 9px", verticalAlign: "middle", minWidth: "115px", width: "120px", whiteSpace: "nowrap" }}>
                             <span
                               style={{
                                 fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
@@ -1519,34 +1509,34 @@ export default function SupervisorApprovals() {
                           </td>
 
                           {/* VOLUNTEER */}
-                          <td style={{ padding: "12px 14px", verticalAlign: "middle", minWidth: "145px" }}>
+                          <td style={{ padding: "10px 9px", verticalAlign: "middle", minWidth: "120px" }}>
                             <span style={{ fontWeight: "700", color: "#0f172a", fontSize: "0.85rem" }}>
                               {v.volunteer_name || "—"}
                             </span>
                           </td>
 
                           {/* DETAILS (resolved name/title) */}
-                          <td style={{ padding: "12px 14px", verticalAlign: "middle", color: "#0f172a", fontSize: "0.83rem", fontWeight: "500", minWidth: "180px", maxWidth: "260px" }}>
+                          <td style={{ padding: "10px 9px", verticalAlign: "middle", color: "#0f172a", fontSize: "0.83rem", fontWeight: "500", minWidth: "148px", maxWidth: "260px" }}>
                             {v.record_title || v.summary || "—"}
                           </td>
 
                           {/* TYPE */}
-                          <td style={{ padding: "12px 14px", verticalAlign: "middle", color: "#334155", fontSize: "0.83rem" }}>
+                          <td style={{ padding: "10px 9px", verticalAlign: "middle", color: "#334155", fontSize: "0.83rem" }}>
                             {v.type_label}
                           </td>
 
                           {/* VILLAGE */}
-                          <td style={{ padding: "12px 14px", verticalAlign: "middle", color: "#334155", fontSize: "0.83rem" }}>
+                          <td style={{ padding: "10px 9px", verticalAlign: "middle", color: "#334155", fontSize: "0.83rem" }}>
                             {v.village_name || "—"}
                           </td>
 
                           {/* CAPTURED */}
-                          <td style={{ padding: "12px 14px", verticalAlign: "middle", color: "#475569", fontSize: "0.82rem", whiteSpace: "nowrap" }}>
+                          <td style={{ padding: "10px 9px", verticalAlign: "middle", color: "#475569", fontSize: "0.82rem", whiteSpace: "normal", minWidth: "105px" }}>
                             {fmtCaptured(v.captured_at || v.created_at)}
                           </td>
 
                           {/* VERIFICATION PILL */}
-                          <td style={{ padding: "12px 14px", verticalAlign: "middle" }}>
+                          <td style={{ padding: "10px 9px", verticalAlign: "middle" }}>
                             <div style={{ display: "flex", flexDirection: "column", gap: "4px", alignItems: "flex-start" }}>
                               <span
                                 style={{
@@ -1584,7 +1574,7 @@ export default function SupervisorApprovals() {
                           </td>
 
                           {/* VIEW (full details + attachments) */}
-                          <td style={{ padding: "12px 14px", verticalAlign: "middle", textAlign: "center" }}>
+                          <td style={{ padding: "10px 9px", verticalAlign: "middle", textAlign: "center" }}>
                             <button
                               type="button"
                               onClick={() => setSelectedRecordModal(v)}
@@ -1592,7 +1582,7 @@ export default function SupervisorApprovals() {
                                 display: "inline-flex",
                                 alignItems: "center",
                                 justifyContent: "center",
-                                minWidth: "74px",
+                                minWidth: "60px",
                                 padding: "5px 14px",
                                 borderRadius: "8px",
                                 border: "1px solid #cbd5e1",
@@ -1608,7 +1598,7 @@ export default function SupervisorApprovals() {
                           </td>
 
                           {/* SET STATE DROPDOWN */}
-                          <td style={{ padding: "12px 14px", verticalAlign: "middle" }}>
+                          <td style={{ padding: "10px 9px", verticalAlign: "middle" }}>
                             <div style={{ position: "relative", display: "inline-block" }}>
                               <select
                                 className="select"
@@ -1618,15 +1608,15 @@ export default function SupervisorApprovals() {
                                 aria-label={`Change state for ${v.record_code}`}
                                 style={{
                                   height: "34px",
-                                  padding: "0 28px 0 12px",
-                                  border: "1.5px solid #0f172a",
+                                  padding: "0 6px 0 10px",
+                                  border: "1px solid #94a3b8",
                                   borderRadius: "8px",
                                   fontSize: "0.8125rem",
                                   fontWeight: "500",
                                   background: "#ffffff",
                                   color: "#0f172a",
                                   cursor: isBusy ? "not-allowed" : "pointer",
-                                  minWidth: "155px",
+                                  width: "clamp(132px, 10vw, 164px)",
                                   appearance: "auto",
                                   opacity: isBusy ? 0.6 : 1,
                                 }}

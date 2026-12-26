@@ -91,4 +91,28 @@ a.kpi-link .kinfo{cursor:help}
 .asel{height:32px;max-width:220px;padding:0 8px;border:1px solid var(--field,#cfc6c0);border-radius:6px;background:#fff;font-size:.8125rem;color:var(--ink)}
 .asel:focus{outline:none;border-color:var(--rose-dark);box-shadow:0 0 0 3px rgba(184,92,120,.2)}
 .appr-tbl .empty{text-align:center;color:var(--ink-500);padding:22px}
+.registration-table th { font-size:.72rem; letter-spacing:.035em; text-transform:uppercase; color:#526177 }
+.registration-table th, .registration-table td { padding:10px 12px; vertical-align:middle; text-align:left }
+.registration-table td { padding-block:6px }
+.registration-table th:first-child { width:25% }
+.registration-table th:nth-child(3) { width:17% }
+.registration-table th:nth-child(4) { width:14% }
+.registration-table th:last-child { width:max(240px, 20%); text-align:center }
+.registration-table .acts { justify-content:center }
+.registration-table .who, .registration-table td:nth-child(2) { overflow-wrap:anywhere }
+.registration-table .who-i { flex-shrink:0 }
+.registration-table tbody tr:hover { background:#fcf7f9 }
+@media (max-width: 960px) {
+  .tbl.registration-table { display:block; min-width:0 }
+  .registration-table thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+  .registration-table tbody { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)) }
+  .registration-table tbody tr { display:flex; flex-direction:column; border:1px solid #e2e8f0; border-radius:12px; padding:12px }
+  .registration-table tbody td { display:block; padding:5px 0; border:0 }
+  .registration-table td:nth-child(n+2):nth-child(-n+4) { display:flex; justify-content:space-between; gap:10px; text-align:right }
+  .registration-table td:nth-child(n+2):nth-child(-n+4)::before { content:attr(data-label); color:#526177; font-size:.8rem }
+  .registration-table td:last-child:not(.empty) { margin-top:auto; padding-top:10px }
+  .registration-table .acts { justify-content:flex-start }
+  .registration-table .abtn { min-height:38px }
+}
+
 @media (max-width:519px){ .appr-seg button{flex:1 1 auto;justify-content:center} }

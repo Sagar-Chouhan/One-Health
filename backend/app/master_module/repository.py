@@ -104,10 +104,18 @@ def _field(column):
     }
 
 
-def get_catalog(db):
+def get_catalog(db, selected=None):
     catalog = []
-    reference_fields = _reference_fields(db)
-    for name, spec in MASTERS.items():
+    masters = MASTERS
+    needed = None
+    if selected is not None:
+        spec = MASTERS[selected]
+        masters = {selected: spec}
+        needed = set((*spec.update_fields, *spec.create_fields, *spec.filters))
+        if "applicable_sectors" in needed:
+            needed.add("sector_code")
+    reference_fields = _reference_fields(db, needed)
+    for name, spec in masters.items():
         _, table = _master(db, name)
         visible = spec.columns or tuple(dict.fromkeys((spec.key, *spec.editable, *table.c.keys())))
         form_editable = tuple(
@@ -140,9 +148,11 @@ def _ordered_fields(fields):
     return sorted(fields, key=lambda field: (FIELD_ORDER.get(field, len(FIELD_ORDER)), positions[field]))
 
 
-def _reference_fields(db):
+def _reference_fields(db, needed=None):
     fields = {}
     for field, (table_name, key, label, parents, display_label) in REFERENCE_FIELDS.items():
+        if needed is not None and field not in needed:
+            continue
         table = _table(db.get_bind().engine, table_name)
         selected = [table.c[key], table.c[label], *(table.c[parent] for parent in parents)]
         if field == "role_id":

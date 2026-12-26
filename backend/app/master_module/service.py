@@ -33,6 +33,9 @@ class MasterService:
     def catalog(self):
         return self.store.get_catalog(self.db)
 
+    def describe(self, name):
+        return self.store.get_catalog(self.db, selected=name)[0]
+
     def list(self, name, query, filters, page, page_size):
         return self.store.list_records(self.db, name, query, filters, page, page_size)
 

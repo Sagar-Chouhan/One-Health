@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from app.database.session import get_db
 from app.master_module.service import MasterService, get_master_service
 from app.master_module.auth import Admin, SESSION_SECONDS, admin_bearer, current_admin, sign_in, sign_out
+from app.master_module.catalog import MASTERS
 from app.master_module.labels import geography_labels
 
 class MasterRoute(APIRoute):
@@ -132,6 +133,28 @@ def logout(admin: Actor, db: Database, credentials: Annotated[HTTPAuthorizationC
 def catalog(response: Response, service: Service, admin: Actor):
     response.headers["Cache-Control"] = "no-store"
     return service.catalog()
+
+
+class MasterMenuItem(BaseModel):
+    name: str
+    label: str
+
+
+class MasterWorkspace(BaseModel):
+    admin: AdminSession
+    catalog: list[MasterMenuItem]
+    selected: MasterDescription
+
+
+@router.get("/workspace", response_model=MasterWorkspace, responses=AUTH_ERRORS)
+def workspace(response: Response, service: Service, admin: Actor, table: str = ""):
+    response.headers["Cache-Control"] = "no-store"
+    selected = table if table in MASTERS else next(iter(MASTERS))
+    return {
+        "admin": _session(admin),
+        "catalog": [{"name": name, "label": spec.label} for name, spec in MASTERS.items()],
+        "selected": service.describe(selected),
+    }
 
 
 @router.get("/{master}", response_model=MasterPage, responses=AUTH_ERRORS | {404: {"description": "Unknown master"}})
