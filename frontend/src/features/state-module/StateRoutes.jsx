@@ -1,10 +1,10 @@
 import { useEffect } from "react";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { selectSession, sessionEnded } from "../../store/authSlice.js";
-import { useApiQuery } from "../../store/api.js";
-import "../cohv-module/Supervisor/supervisor.css";
-import "../district-module/district.css";
+import { selectSession, sessionEnded } from "@/store/authSlice.js";
+import { useApiQuery } from "@/store/api.js";
+import "@/features/cohv-module/Supervisor/supervisor.css";
+import "@/features/district-module/district.css";
 
 export default function StateRoutes() {
   const session = useSelector(selectSession);

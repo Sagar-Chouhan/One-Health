@@ -2,7 +2,7 @@ import React, { useRef, useState, useCallback } from "react";
 import SupervisorMap from "./SupervisorMap.jsx";
 import VolunteerPerformanceChart from "./VolunteerPerformanceChart.jsx";
 import VolunteerListingModal from "./VolunteerListingModal.jsx";
-import { exportVolunteersCSV, METRICS } from "../service.js";
+import { exportVolunteersCSV, METRICS } from "@/features/cohv-module/Supervisor/service.js";
 
 export default function DataMapSection({
   profile,

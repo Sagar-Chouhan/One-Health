@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { Navigate, Outlet, useLocation, useSearchParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { selectSession, sessionEnded } from "../../store/authSlice.js";
-import { useApiQuery } from "../../store/api.js";
-import "../cohv-module/Supervisor/supervisor.css";
-import "../district-module/district.css";
+import { selectSession, sessionEnded } from "@/store/authSlice.js";
+import { useApiQuery } from "@/store/api.js";
+import "@/features/cohv-module/Supervisor/supervisor.css";
+import "@/features/district-module/district.css";
 
 const ALL_AREAS = { stateCode: "", districtCode: "", stateName: "All states / UTs", districtName: "" };
 

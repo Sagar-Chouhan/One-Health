@@ -1,6 +1,6 @@
-import { store } from '../store/store.js';
-import { selectSession, sessionEstablished, sessionEnded } from '../store/authSlice.js';
-export { SESSION_DURATION_MS } from '../store/sessionStorage.js';
+import { store } from '@/store/store.js';
+import { selectSession, sessionEstablished, sessionEnded } from '@/store/authSlice.js';
+export { SESSION_DURATION_MS } from '@/store/sessionStorage.js';
 
 // Compatibility helpers for services; React components subscribe with useSelector.
 export function clearSession() {

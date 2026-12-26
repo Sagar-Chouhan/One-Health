@@ -1,7 +1,7 @@
 import { Link, useOutletContext } from "react-router-dom";
-import { ShellTop, ShellBottom } from "../../../shell/Shell.jsx";
-import { Icon } from "../../../lib/icons.jsx";
-import StateFilter from "../../nohm-module/StateFilter.jsx";
+import { ShellTop, ShellBottom } from "@/shell/Shell.jsx";
+import { Icon } from "@/lib/icons.jsx";
+import StateFilter from "@/features/nohm-module/StateFilter.jsx";
 
 export default function DistrictPage({ title, active, children, actions, filterActions, mode = "district" }) {
   const profile = useOutletContext();

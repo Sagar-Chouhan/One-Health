@@ -1,6 +1,6 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
-import { selectSession } from "../../../store/authSlice.js";
+import { selectSession } from "@/store/authSlice.js";
 
 export default function ProtectedRoute({ requiredRole }) {
   const location = useLocation();

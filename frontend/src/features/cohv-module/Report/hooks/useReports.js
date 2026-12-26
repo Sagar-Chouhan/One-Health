@@ -1,11 +1,11 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { useSearchParams } from "react-router-dom";
-import { useToast } from "../../../../shell/ToastContext.jsx";
-import { getSupervisorProfile, normalizeSupervisorProfile } from "../../Supervisor/service.js";
-import { api, getRequestArgs, useApiQuery } from "../../../../store/api.js";
+import { useToast } from "@/shell/ToastContext.jsx";
+import { getSupervisorProfile, normalizeSupervisorProfile } from "@/features/cohv-module/Supervisor/service.js";
+import { api, getRequestArgs, useApiQuery } from "@/store/api.js";
 import { useDispatch } from "react-redux";
-import { normalizeReferrals, normalizeDataQualityItems } from "../report.transforms.js";
-import { reportService } from "../report.service.js";
+import { normalizeReferrals, normalizeDataQualityItems } from "@/features/cohv-module/Report/report.transforms.js";
+import { reportService } from "@/features/cohv-module/Report/report.service.js";
 
 const VALID_TABS = ["consolidated", "referrals", "data-quality"];
 
@@ -170,12 +170,12 @@ export function useReports() {
         const [profile, counts] = await Promise.all([
           getSupervisorProfile(), reportService.getSupervisorSummary({ from_date: f, to_date: t }),
         ]);
-        reportService.exportPdf(f, t, profile, counts);
+        await reportService.exportPdf(f, t, profile, counts);
         toast("Consolidated PDF report downloaded successfully.");
         return;
       }
       const data = await reportService.fetchModuleReport(rt, f, t);
-      reportService.exportModulePdf(data);
+      await reportService.exportModulePdf(data);
       toast(`${data.title} PDF report downloaded successfully.`);
     } catch (err) {
       toast(err.message || "PDF export failed");

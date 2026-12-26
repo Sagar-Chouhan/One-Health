@@ -1,8 +1,8 @@
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { ShellTop, ShellBottom } from "../shell/Shell.jsx";
-import { Icon } from "../lib/icons.jsx";
+import { ShellTop, ShellBottom } from "@/shell/Shell.jsx";
+import { Icon } from "@/lib/icons.jsx";
 import { useSelector } from "react-redux";
-import { selectSession } from "../store/authSlice.js";
+import { selectSession } from "@/store/authSlice.js";
 
 export default function NotFound() {
   const navigate = useNavigate();

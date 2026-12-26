@@ -315,7 +315,7 @@ Application validation errors normally have this shape:
 | POST | `/api/locations/districts` | None | Add a district master record |
 | GET | `/api/locations/blocks` | None | Blocks for a district |
 | GET | `/api/locations/gram-panchayats` | None | Gram Panchayats for a block |
-| GET | `/api/locations/villages` | None | Villages for a Gram Panchayat |
+| GET | `/api/locations/villages` | None | Villages for a block |
 | GET | `/api/locations/professions` | None | Profession dropdown |
 | GET | `/api/locations/educations` | None | Education dropdown |
 | GET | `/api/departments` | None | Active department dropdown |
@@ -591,9 +591,9 @@ Example response:
 
 Returns active Gram Panchayats under the selected block.
 
-### `GET /api/locations/villages?gram_panchayat_lgd_code=10001`
+### `GET /api/locations/villages?block_lgd_code=5208`
 
-Returns active villages under the selected Gram Panchayat.
+Requires a positive `block_lgd_code`. Returns active villages across all active Gram Panchayats in that block.
 
 ### `GET /api/locations/professions`
 
@@ -938,7 +938,7 @@ volunteer in one request.
 - locked `primary_sector`
 - valid sector-specific `event_types`
 - sector-specific population options
-- `Urban` and `Rural` location choices
+- Location choices from `location_types`
 - villages in the volunteer's district
 - attachment limits
 - `min_date` and `max_date`
@@ -961,7 +961,7 @@ Example:
       {"id": 1, "name": "General", "is_other": false}
     ]
   },
-  "location_types": ["Urban", "Rural"],
+  "location_types": ["Urban", "Rural", "Forest", "Forest-fringe Area", "Tribal"],
   "villages": [
     {
       "village_lgd_code": 20001,
@@ -1000,7 +1000,7 @@ resulting alert in one transaction.
 | `village_lgd_code` | integer | Event village from metadata |
 | `is_out_of_area` | boolean | Required when reporting outside the registered district |
 | `purpose_of_visit` | string | Required, max 300 characters |
-| `location_type` | string | `Urban` or `Rural` |
+| `location_type` | string | `Urban`, `Rural`, `Forest`, `Forest-fringe Area`, or `Tribal` |
 | `total_visits` | integer | Zero or greater |
 | `population_type_id` | integer | Sector-specific population option |
 | `population_other` | string | Required when the population option is `Other` |

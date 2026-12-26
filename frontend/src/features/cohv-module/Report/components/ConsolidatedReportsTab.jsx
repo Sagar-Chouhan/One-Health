@@ -1,6 +1,6 @@
 import React from "react";
 import ExportCard from "./ExportCard.jsx";
-import { REPORT_OPTIONS } from "../report.service.js";
+import { REPORT_OPTIONS } from "@/features/cohv-module/Report/report.service.js";
 
 export default function ConsolidatedReportsTab({
   reportType,

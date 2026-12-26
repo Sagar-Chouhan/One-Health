@@ -62,6 +62,8 @@ class Referral(Base):
         nullable=False,
     )
 
+    referral_institution_name: Mapped[str | None] = mapped_column(Text, nullable=True)
+
     event_report_id: Mapped[int | None] = mapped_column(
         BigInteger,
         nullable=True,

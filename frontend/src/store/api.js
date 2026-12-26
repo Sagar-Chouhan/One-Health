@@ -1,5 +1,5 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
-import { httpRequest } from '../lib/http.js';
+import { httpRequest } from '@/lib/http.js';
 import { sessionEnded } from './authSlice.js';
 
 export const API_TAGS = [

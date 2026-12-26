@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useRef, useCallback, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { getStateMap, getNationalMap, nationalTeamGroups, groupTeamLocations } from "../data/supervisorGeography.js";
-import { METRICS } from "../service.js";
+import { getStateMap, getNationalMap, nationalTeamGroups, groupTeamLocations } from "@/features/cohv-module/Supervisor/data/supervisorGeography.js";
+import { METRICS } from "@/features/cohv-module/Supervisor/service.js";
 
 const CANVAS_WIDTH = 900;
 const EMPTY_VOLUNTEERS = [];

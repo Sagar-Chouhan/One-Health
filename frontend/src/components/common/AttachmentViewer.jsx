@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { getSession } from "../../lib/session.js";
+import { getSession } from "@/lib/session.js";
 
 function formatSize(bytes) {
   if (!bytes) return "";

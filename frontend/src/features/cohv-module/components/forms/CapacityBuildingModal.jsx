@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import { apiAuthPost } from "../../../../lib/api.js";
-import AttachmentUpload from "../../../../components/common/AttachmentUpload.jsx";
+import { apiAuthPost } from "@/lib/api.js";
+import AttachmentUpload from "@/components/common/AttachmentUpload.jsx";
 
 export default function CapacityBuildingModal({ onClose, onSuccess }) {
   const [trainingType, setTrainingType] = useState("imparted"); // 'imparted' or 'attended'

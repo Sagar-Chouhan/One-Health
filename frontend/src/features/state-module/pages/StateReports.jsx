@@ -1,14 +1,14 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { useApiQuery } from "../../../store/api.js";
-import { apiAuthGet } from "../../../lib/api.js";
-import DistrictPage from "../../district-module/components/DistrictPage.jsx";
-import DistrictTable, { Status } from "../../district-module/components/DistrictTable.jsx";
-import ReportTabs from "../../cohv-module/Report/components/ReportTabs.jsx";
-import ConsolidatedReportsTab from "../../cohv-module/Report/components/ConsolidatedReportsTab.jsx";
-import { reportService } from "../../cohv-module/Report/report.service.js";
-import "../../cohv-module/Report/report.css";
-import { stateProfile, usePortal } from "../api.js";
+import { useApiQuery } from "@/store/api.js";
+import { apiAuthGet } from "@/lib/api.js";
+import DistrictPage from "@/features/district-module/components/DistrictPage.jsx";
+import DistrictTable, { Status } from "@/features/district-module/components/DistrictTable.jsx";
+import ReportTabs from "@/features/cohv-module/Report/components/ReportTabs.jsx";
+import ConsolidatedReportsTab from "@/features/cohv-module/Report/components/ConsolidatedReportsTab.jsx";
+import { reportService } from "@/features/cohv-module/Report/report.service.js";
+import "@/features/cohv-module/Report/report.css";
+import { stateProfile, usePortal } from "@/features/state-module/api.js";
 
 function initialDates() {
   const to = new Date();
@@ -41,13 +41,15 @@ export default function StateReports() {
     } catch (reason) { setError(reason.message || "Unable to prepare report."); }
     finally { setBusy(false); }
   };
-  const exportReport = (format) => {
+  const exportReport = async (format) => {
     if (!searched || busy) return;
+    setBusy(true); setError("");
     try {
       if (searched.reportType === "consolidated") {
-        reportService[format === "pdf" ? "exportPdf" : "exportExcel"](searched.fromDate, searched.toDate, stateProfile(account), searched.data);
-      } else reportService[format === "pdf" ? "exportModulePdf" : "exportModuleExcel"](searched.data);
+        await reportService[format === "pdf" ? "exportPdf" : "exportExcel"](searched.fromDate, searched.toDate, stateProfile(account), searched.data);
+      } else await reportService[format === "pdf" ? "exportModulePdf" : "exportModuleExcel"](searched.data);
     } catch (reason) { setError(reason.message || "Report export failed."); }
+    finally { setBusy(false); }
   };
   const referralRows = (referrals.data?.rows || []).map((row, index) => ({ id: index, values: row }));
   const qualityColumns = [

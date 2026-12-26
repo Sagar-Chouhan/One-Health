@@ -1,5 +1,4 @@
-import { jsPDF } from "jspdf";
-import { autoTable } from "jspdf-autotable";
+import { loadPdfTools } from "@/lib/pdf.js";
 
 const METRICS = [
   ["events", "Events"], ["referrals", "Referrals"], ["samples", "Samples"],
@@ -61,7 +60,8 @@ export function exportDashboardCsv(data) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export function createDashboardPdf(data) {
+export async function createDashboardPdf(data) {
+  const { jsPDF, autoTable } = await loadPdfTools();
   const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
   doc.setFontSize(16);
   doc.setTextColor(128, 43, 72);
@@ -93,6 +93,7 @@ export function createDashboardPdf(data) {
   return doc;
 }
 
-export function exportDashboardPdf(data) {
-  createDashboardPdf(data).save(`${data.filename}.pdf`);
+export async function exportDashboardPdf(data) {
+  const doc = await createDashboardPdf(data);
+  doc.save(`${data.filename}.pdf`);
 }

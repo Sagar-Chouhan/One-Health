@@ -88,6 +88,7 @@ def list_referrals(
             SELECT r.referral_id, r.referral_code, r.volunteer_id,
                    vr.volunteer_name, r.referral_stream,
                    r.referral_facility_id, rfm.referral_facility_name,
+                   r.referral_institution_name,
                    r.village_lgd_code, vh.village_name,
                    vh.state_lgd_code, vh.district_lgd_code, vh.block_lgd_code,
                    r.event_date, r.referral_date, r.reason, r.description, r.is_followed_up,
@@ -142,6 +143,7 @@ def list_all_referrals(
             SELECT r.referral_id, r.referral_code, r.volunteer_id,
                    vr.volunteer_name, r.referral_stream,
                    r.referral_facility_id, rfm.referral_facility_name,
+                   r.referral_institution_name,
                    r.village_lgd_code, vh.village_name,
                    vh.state_lgd_code, vh.district_lgd_code, vh.block_lgd_code,
                    r.event_date, r.referral_date, r.reason, r.description, r.is_followed_up,
@@ -192,6 +194,7 @@ def get_referral_by_id(
                vr.volunteer_name, vr.volunteer_code, vr.supervisor_id,
                r.client_ref, r.device_id,
                r.referral_stream, r.referral_facility_id, rfm.referral_facility_name,
+               r.referral_institution_name,
                rfm.is_other AS facility_is_other,
                r.event_report_id, r.village_lgd_code, vh.village_name,
                vh.gram_panchayat_name, vh.block_name, vh.district_name, vh.state_name,
@@ -621,6 +624,9 @@ def update_referral(
 
     if data.reason is not None:
         referral.reason = data.reason
+
+    if "referral_institution_name" in data.model_fields_set:
+        referral.referral_institution_name = data.referral_institution_name
 
     if "description" in data.model_fields_set:
         referral.description = data.description

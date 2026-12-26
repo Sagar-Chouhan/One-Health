@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { apiPost } from "../../lib/api.js";
-import { Icon } from "../../lib/icons.jsx";
-import { ShellBottom, ShellTop } from "../../shell/Shell.jsx";
+import { apiPost } from "@/lib/api.js";
+import { Icon } from "@/lib/icons.jsx";
+import { ShellBottom, ShellTop } from "@/shell/Shell.jsx";
 
 export default function ForgotPassword() {
   const navigate = useNavigate();

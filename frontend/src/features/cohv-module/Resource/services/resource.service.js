@@ -1,7 +1,7 @@
 // Resource feature service layer
 // Handles public advisories, field training manuals, and success stories.
-import { getSession } from "../../../../lib/session.js";
-import { apiGet, apiAuthPost } from "../../../../lib/api.js";
+import { getSession } from "@/lib/session.js";
+import { apiGet, apiAuthPost } from "@/lib/api.js";
 import { normalizeStories, readStoredStories } from "./resource.transforms.js";
 
 const STORIES_STORAGE_KEY = "oh_success_stories";

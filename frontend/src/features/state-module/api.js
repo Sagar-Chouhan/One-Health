@@ -1,4 +1,4 @@
-import { api } from "../../store/api.js";
+import { api } from "@/store/api.js";
 import { useOutletContext } from "react-router-dom";
 
 export function usePortal() {

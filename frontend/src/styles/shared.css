@@ -1,0 +1,6 @@
+/* Preserve the legacy cascade while letting Vite minify and fingerprint it. */
+@import "./portal.css";
+@import "./data-page.css";
+@import "./surveillance-page.css";
+@import "./early-warning.css";
+@import "./supervisor.css";

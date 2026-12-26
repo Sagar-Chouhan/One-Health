@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { apiGet, apiAuthPost } from "../../../../lib/api.js";
-import AttachmentUpload from "../../../../components/common/AttachmentUpload.jsx";
+import { apiGet, apiAuthPost } from "@/lib/api.js";
+import AttachmentUpload from "@/components/common/AttachmentUpload.jsx";
 
 export default function SampleSupportModal({ onClose, onSuccess }) {
   const [sampleTypes, setSampleTypes] = useState([]);

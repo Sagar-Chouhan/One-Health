@@ -18,6 +18,7 @@ from app.cohv_module.events.schemas import (
     DEFAULT_ALERT_CATEGORY,
     EventReportForm,
     EventReportUpdate,
+    LOCATION_TYPES,
 )
 from app.common.authorization import authorize_record_update, check_supervisor_jurisdiction
 
@@ -65,7 +66,7 @@ def get_form_metadata(db: Session, volunteer_id: int) -> dict:
             "label": sec["population_label"],
             "options": master_repository.population_types_for(db, sector_code),
         },
-        "location_types": ["Urban", "Rural"],
+        "location_types": list(LOCATION_TYPES),
         "villages": master_repository.villages_in_district(db, scope["district_lgd_code"]),
         "upload_limits": attachments.upload_limits(),
         "min_date": today - timedelta(days=BACK_ENTRY_DAYS),

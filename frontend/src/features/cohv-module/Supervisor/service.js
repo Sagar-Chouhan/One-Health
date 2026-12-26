@@ -1,5 +1,5 @@
-import { apiAuthGet, apiGet } from "../../../lib/api.js";
-import { loadScript } from "../../../lib/loadScript.js";
+import { apiAuthGet, apiGet } from "@/lib/api.js";
+import { loadScript } from "@/lib/loadScript.js";
 
 // Metrics definitions matching One Health specifications
 export const METRICS = [

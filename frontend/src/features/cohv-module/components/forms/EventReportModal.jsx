@@ -1,6 +1,6 @@
-import React, { useState } from "react";
-import { apiAuthPost } from "../../../../lib/api.js";
-import AttachmentUpload from "../../../../components/common/AttachmentUpload.jsx";
+import React, { useEffect, useState } from "react";
+import { apiAuthGet, apiAuthPost } from "@/lib/api.js";
+import AttachmentUpload from "@/components/common/AttachmentUpload.jsx";
 
 export default function EventReportModal({ onClose, onSuccess }) {
   const [formData, setFormData] = useState({
@@ -8,6 +8,7 @@ export default function EventReportModal({ onClose, onSuccess }) {
     event_type: "ZOONOTIC_SUSPECT",
     event_date: new Date().toISOString().split("T")[0],
     village: "Patancheru",
+    location_type: "",
     description: "",
     affected_count: 1,
     mortality_count: 0,
@@ -21,6 +22,17 @@ export default function EventReportModal({ onClose, onSuccess }) {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [locationTypes, setLocationTypes] = useState([]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    apiAuthGet("/api/events/form-metadata", {}, { signal: controller.signal })
+      .then(({ location_types }) => setLocationTypes(location_types))
+      .catch(() => {
+        if (!controller.signal.aborted) setLocationTypes(null);
+      });
+    return () => controller.abort();
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -38,6 +50,7 @@ export default function EventReportModal({ onClose, onSuccess }) {
       fd.append("event_type", formData.event_type);
       fd.append("event_date", formData.event_date);
       fd.append("village", formData.village);
+      fd.append("location_type", formData.location_type);
       fd.append("description", formData.description);
       fd.append("affected_count", String(formData.affected_count || 0));
       fd.append("mortality_count", String(formData.mortality_count || 0));
@@ -137,6 +150,22 @@ export default function EventReportModal({ onClose, onSuccess }) {
                 />
               </div>
             </div>
+
+            <label className="flex flex-col gap-1.5 text-xs font-bold text-slate-700">
+              Type of Location *
+              <select
+                required
+                className="px-3 py-2 rounded-lg border border-slate-300 text-xs text-slate-900 font-normal"
+                value={formData.location_type}
+                onChange={(e) => setFormData({ ...formData, location_type: e.target.value })}
+              >
+                <option value="">
+                  {locationTypes === null ? "Unable to load location types" :
+                    locationTypes.length ? "Select type of location" : "Loading location types…"}
+                </option>
+                {locationTypes?.map((type) => <option key={type} value={type}>{type}</option>)}
+              </select>
+            </label>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <div className="flex flex-col gap-1.5">

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
-import { METRICS } from "../../cohv-module/Supervisor/service.js";
+import { METRICS } from "@/features/cohv-module/Supervisor/service.js";
 import { Status } from "./DistrictTable.jsx";
 
 export default function PersonDetails({ person, supervisor, onClose }) {

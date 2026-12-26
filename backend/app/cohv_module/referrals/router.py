@@ -39,7 +39,9 @@ async def post_referral(
     actor: dict | None = Depends(get_optional_actor),
     db: Session = Depends(get_db),
 ):
-    """Create a new referral record with validation and role-based authority."""
+    """Create a referral. JSON and multipart requests accept optional text
+    `referral_institution_name` alongside the required `referral_facility_id`.
+    """
     data = await parse_multipart_or_json(request, ReferralCreate)
     if actor:
         role = actor.get("role")
@@ -179,6 +181,7 @@ async def update_referral_record(
     db: Session = Depends(get_db),
 ):
     """Update an existing referral record with server-side validation and authorization.
+    - Omit `referral_institution_name` to keep it, send text to replace it, or JSON null to clear it.
     - COHV volunteer: can update their own referral fields (cannot verify or close).
     - SUPERVISOR: can update referrals within their jurisdiction (including verification_status, follow-up).
     - Validates facility, stream, village, and date order.

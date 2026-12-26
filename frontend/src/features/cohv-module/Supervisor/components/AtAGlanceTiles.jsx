@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Icon } from "../../../../lib/icons.jsx";
+import { Icon } from "@/lib/icons.jsx";
 
 const AtAGlanceTiles = React.memo(function AtAGlanceTiles({ summary, teamMetric, approvalsPath = "/supervisor-approvals", reportsPath = "/supervisor-reports" }) {
   const s = summary || {};

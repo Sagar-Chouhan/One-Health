@@ -1,4 +1,4 @@
-import { clearApiCache, requestJson } from "../../lib/api.js";
+import { clearApiCache, requestJson } from "@/lib/api.js";
 
 const SESSION_KEY = "onehealth_master_session";
 const ROOT = "/api/masters";

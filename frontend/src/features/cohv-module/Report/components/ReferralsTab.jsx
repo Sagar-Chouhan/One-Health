@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import RecordDetailsModal from "../../../../components/common/RecordDetailsModal.jsx";
+import RecordDetailsModal from "@/components/common/RecordDetailsModal.jsx";
 
 export default function ReferralsTab({ referrals, onMarkDone }) {
   const [selectedRecord, setSelectedRecord] = useState(null);

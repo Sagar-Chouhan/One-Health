@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from "react";
-import AttachmentViewer from "../../../../components/common/AttachmentViewer.jsx";
+import AttachmentViewer from "@/components/common/AttachmentViewer.jsx";
 
 const LEVELS = [
   { key: "all", label: "All", dotBg: "bg-[#1f2a44]", activeBg: "bg-[#1f2a44]" },

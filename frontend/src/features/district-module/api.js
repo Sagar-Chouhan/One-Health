@@ -1,4 +1,4 @@
-import { api } from "../../store/api.js";
+import { api } from "@/store/api.js";
 
 // Map and graph need the full district, while tables use server pagination.
 // Fetch pages in bounded batches and let RTK Query cache/abort the complete result.

@@ -4,6 +4,7 @@ import { BrowserRouter } from "react-router-dom";
 import { Provider } from "react-redux";
 import { store } from "./store/store.js";
 import App from "./App.jsx";
+import "./styles/shared.css";
 import "./index.css";
 
 createRoot(document.getElementById("root")).render(

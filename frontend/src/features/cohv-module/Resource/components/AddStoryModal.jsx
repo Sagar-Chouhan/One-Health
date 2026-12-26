@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import AttachmentUpload from "../../../../components/common/AttachmentUpload.jsx";
+import AttachmentUpload from "@/components/common/AttachmentUpload.jsx";
 
 const IMAGE_PRESETS = [
   { label: "Village Dairy", url: "/assets/img/india-milking.jpg" },

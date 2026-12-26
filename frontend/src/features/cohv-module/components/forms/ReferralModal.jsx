@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { apiAuthPost, apiAuthGet, apiGet } from "../../../../lib/api.js";
-import AttachmentUpload from "../../../../components/common/AttachmentUpload.jsx";
+import { apiAuthPost, apiAuthGet, apiGet } from "@/lib/api.js";
+import AttachmentUpload from "@/components/common/AttachmentUpload.jsx";
 
 const STREAM_OPTIONS = [
   { value: "HUMAN", label: "Human Health (PHC / CHC / Hospital)", badge: "Human" },

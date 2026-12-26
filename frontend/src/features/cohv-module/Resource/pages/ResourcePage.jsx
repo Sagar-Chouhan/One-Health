@@ -1,17 +1,17 @@
 import React, { useState, useMemo } from "react";
 import { useOutletContext, useSearchParams } from "react-router-dom";
-import { ShellTop, ShellBottom } from "../../../../shell/Shell.jsx";
-import { useToast } from "../../../../shell/ToastContext.jsx";
+import { ShellTop, ShellBottom } from "@/shell/Shell.jsx";
+import { useToast } from "@/shell/ToastContext.jsx";
 import { useSelector } from "react-redux";
-import { selectSession } from "../../../../store/authSlice.js";
-import { useApiQuery } from "../../../../store/api.js";
-import { normalizeStories, readStoredStories } from "../services/resource.transforms.js";
-import { resourceService } from "../services/resource.service.js";
+import { selectSession } from "@/store/authSlice.js";
+import { useApiQuery } from "@/store/api.js";
+import { normalizeStories, readStoredStories } from "@/features/cohv-module/Resource/services/resource.transforms.js";
+import { resourceService } from "@/features/cohv-module/Resource/services/resource.service.js";
 
-import PublicAdvisoriesTab from "../components/PublicAdvisoriesTab.jsx";
-import FieldMaterialsTab from "../components/FieldMaterialsTab.jsx";
-import SuccessStoriesTab from "../components/SuccessStoriesTab.jsx";
-import StateFilter from "../../../nohm-module/StateFilter.jsx";
+import PublicAdvisoriesTab from "@/features/cohv-module/Resource/components/PublicAdvisoriesTab.jsx";
+import FieldMaterialsTab from "@/features/cohv-module/Resource/components/FieldMaterialsTab.jsx";
+import SuccessStoriesTab from "@/features/cohv-module/Resource/components/SuccessStoriesTab.jsx";
+import StateFilter from "@/features/nohm-module/StateFilter.jsx";
 
 const MAIN_TABS = [
   { key: "advisories", label: "Public advisories" },

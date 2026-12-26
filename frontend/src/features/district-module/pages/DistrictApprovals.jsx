@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { useApiQuery } from "../../../store/api.js";
-import DistrictPage from "../components/DistrictPage.jsx";
-import DistrictTable, { Status } from "../components/DistrictTable.jsx";
-import PersonDetails from "../components/PersonDetails.jsx";
+import { useApiQuery } from "@/store/api.js";
+import DistrictPage from "@/features/district-module/components/DistrictPage.jsx";
+import DistrictTable, { Status } from "@/features/district-module/components/DistrictTable.jsx";
+import PersonDetails from "@/features/district-module/components/PersonDetails.jsx";
 
 const SECTIONS = [
   { key: "regs", label: "COHV registrations", resource: "registrations", count: "pending_approvals" },
@@ -32,7 +32,7 @@ export default function DistrictApprovals() {
   ];
   return <DistrictPage title="Approvals" active="district-approvals">
     <nav className="district-tabs" aria-label="Approval sections">{SECTIONS.map((tab) => <button key={tab.key} className={tab.key === section.key ? "active" : ""} aria-current={tab.key === section.key ? "page" : undefined} onClick={() => { setPerson(null); setParams({ seg: tab.key }); }}>{tab.label}<span>{summary.data?.[tab.count] ?? "—"}</span></button>)}</nav>
-    <div className="district-toolbar"><p className="district-muted">District oversight of registration, escalation and verification status.</p>{section.key === "regs" && <label>Status<select value={status} onChange={(event) => setParams({ seg: "regs", status: event.target.value })}><option value="">All statuses</option>{["PENDING", "ACTIVE", "INACTIVE", "SUSPENDED", "REJECTED"].map((value) => <option key={value}>{value}</option>)}</select></label>}</div>
+    <div className="district-toolbar"><p className="district-muted">District oversight of registration, escalation and verification status.</p>{section.key === "regs" && <label>Status<select value={status} onChange={(event) => setParams({ seg: "regs", status: event.target.value })}><option value="">All Status</option>{["PENDING", "ACTIVE", "INACTIVE", "SUSPENDED", "REJECTED"].map((value) => <option key={value}>{value}</option>)}</select></label>}</div>
     <DistrictTable columns={columns} rows={query.currentData?.data || []} rowKey={(row) => row.volunteer_id && section.key === "regs" ? row.volunteer_id : row.alert_id || `${row.record_type}-${row.record_id}`}
       loading={query.isFetching} error={query.error} onRetry={query.refetch} page={page} total={query.currentData?.total || 0} onPage={(value) => setParams({ ...Object.fromEntries(params), page: String(value) })} />
     {person && <PersonDetails person={person} onClose={() => setPerson(null)} />}

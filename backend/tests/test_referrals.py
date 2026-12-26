@@ -256,6 +256,7 @@ def test_post_referral_saves_description_and_sets_submitted():
             "event_date": str(date.today()),
             "referral_date": str(date.today()),
             "reason": "High fever and persistent cough",
+            "referral_institution_name": "District Hospital",
             "description": "Patient exhibits acute respiratory symptoms and requires hospital checkup.",
             "verification_status": "VERIFIED",  # Client cannot override status on creation
         }
@@ -263,6 +264,7 @@ def test_post_referral_saves_description_and_sets_submitted():
         assert resp.status_code == 201
         data = resp.json()
         assert data["verification_status"] == "SUBMITTED"
+        assert data["referral_institution_name"] == "District Hospital"
         assert data["description"] == "Patient exhibits acute respiratory symptoms and requires hospital checkup."
         ref_id = data["referral_id"]
 
@@ -271,6 +273,7 @@ def test_post_referral_saves_description_and_sets_submitted():
         assert resp_get.status_code == 200
         get_data = resp_get.json()["data"]
         assert get_data["verification_status"] == "SUBMITTED"
+        assert get_data["referral_institution_name"] == "District Hospital"
         assert get_data["description"] == "Patient exhibits acute respiratory symptoms and requires hospital checkup."
 
         # Verify via GET list /all
@@ -280,6 +283,7 @@ def test_post_referral_saves_description_and_sets_submitted():
         matched = [i for i in items if i["referral_id"] == ref_id]
         assert len(matched) == 1
         assert matched[0]["verification_status"] == "SUBMITTED"
+        assert matched[0]["referral_institution_name"] == "District Hospital"
         assert matched[0]["description"] == "Patient exhibits acute respiratory symptoms and requires hospital checkup."
     finally:
         app.dependency_overrides.pop(get_optional_actor, None)
@@ -313,6 +317,7 @@ def test_put_referral_updates_description_and_sets_edited():
         put_payload = {
             "description": "Updated description after physician assessment",
             "reason": "Confirmed severe case",
+            "referral_institution_name": "Community Health Centre",
         }
         res_put = client.put(f"/api/referrals/{ref_id}", json=put_payload)
         assert res_put.status_code == 200
@@ -321,6 +326,7 @@ def test_put_referral_updates_description_and_sets_edited():
         assert put_data["verification_status"] == "EDITED"
         assert put_data["description"] == "Updated description after physician assessment"
         assert put_data["reason"] == "Confirmed severe case"
+        assert put_data["referral_institution_name"] == "Community Health Centre"
 
         # Verify via GET detail
         res_get = client.get(f"/api/referrals/{ref_id}")
@@ -328,6 +334,7 @@ def test_put_referral_updates_description_and_sets_edited():
         get_data = res_get.json()["data"]
         assert get_data["verification_status"] == "EDITED"
         assert get_data["description"] == "Updated description after physician assessment"
+        assert get_data["referral_institution_name"] == "Community Health Centre"
     finally:
         app.dependency_overrides.pop(get_optional_actor, None)
         app.dependency_overrides.pop(get_current_actor, None)
@@ -350,6 +357,7 @@ def test_put_referral_preserves_description_when_omitted():
             "referral_date": str(date.today()),
             "reason": "Initial reason",
             "description": "Keep this description unchanged",
+            "referral_institution_name": "Primary Health Centre",
         }
         res_post = client.post("/api/referrals", json=post_payload)
         assert res_post.status_code == 201
@@ -362,6 +370,15 @@ def test_put_referral_preserves_description_when_omitted():
         assert put_data["verification_status"] == "EDITED"
         assert put_data["reason"] == "Updated reason without description"
         assert put_data["description"] == "Keep this description unchanged"
+        assert put_data["referral_institution_name"] == "Primary Health Centre"
+
+        url = f"/api/referrals/{ref_id}"
+        updated = client.put(url, files={"referral_institution_name": (None, "District Clinic")})
+        assert updated.status_code == 200
+        assert updated.json()["data"]["referral_institution_name"] == "District Clinic"
+        cleared = client.put(url, json={"referral_institution_name": None})
+        assert cleared.status_code == 200
+        assert cleared.json()["data"]["referral_institution_name"] is None
     finally:
         app.dependency_overrides.pop(get_optional_actor, None)
         app.dependency_overrides.pop(get_current_actor, None)

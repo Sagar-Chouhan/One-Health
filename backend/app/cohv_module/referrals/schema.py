@@ -38,6 +38,7 @@ class ReferralCreate(BaseModel):
 
     referral_stream: ReferralStream
 
+    referral_institution_name: str | None = None
     referral_facility_id: int = Field(
         gt=0,
         le=32767,
@@ -220,6 +221,7 @@ class ReferralUpdate(BaseModel):
 
     referral_stream: ReferralStream | None = None
     referral_facility_id: int | None = Field(default=None, gt=0, le=32767)
+    referral_institution_name: str | None = None
     reason: str | None = Field(default=None, max_length=5000)
     reason_for_referral: str | None = Field(default=None, max_length=5000)
     description: str | None = None
@@ -306,6 +308,7 @@ class ReferralResponse(BaseModel):
     volunteer_id: int
     referral_stream: ReferralStream
     referral_facility_id: int
+    referral_institution_name: str | None = None
     village_lgd_code: int
     event_date: date
     referral_date: date
@@ -330,6 +333,7 @@ class ReferralListItem(BaseModel):
     referral_stream: ReferralStream
     referral_facility_id: int
     referral_facility_name: str
+    referral_institution_name: str | None = None
     village_lgd_code: int
     village_name: str
     state_lgd_code: int
@@ -376,6 +380,7 @@ class ReferralDetail(BaseModel):
     referral_stream: ReferralStream
     referral_facility_id: int
     referral_facility_name: str | None = None
+    referral_institution_name: str | None = None
     facility_is_other: bool | None = None
     event_report_id: int | None = None
     village_lgd_code: int

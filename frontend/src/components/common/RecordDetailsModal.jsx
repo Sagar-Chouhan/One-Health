@@ -1,6 +1,6 @@
 import React from "react";
 import AttachmentViewer from "./AttachmentViewer.jsx";
-import { useApiQuery } from "../../store/api.js";
+import { useApiQuery } from "@/store/api.js";
 
 // Keys we never show as a generic field (internal, shown elsewhere, or replaced
 // by a resolved *_name field). Any key ending in `_id` is also hidden unless

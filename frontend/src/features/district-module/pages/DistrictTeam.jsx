@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { useApiQuery } from "../../../store/api.js";
-import DistrictPage from "../components/DistrictPage.jsx";
-import DistrictTable, { Status } from "../components/DistrictTable.jsx";
-import PersonDetails from "../components/PersonDetails.jsx";
+import { useApiQuery } from "@/store/api.js";
+import DistrictPage from "@/features/district-module/components/DistrictPage.jsx";
+import DistrictTable, { Status } from "@/features/district-module/components/DistrictTable.jsx";
+import PersonDetails from "@/features/district-module/components/PersonDetails.jsx";
 
 export default function DistrictTeam() {
   const [params, setParams] = useSearchParams();
@@ -48,7 +48,7 @@ export default function DistrictTeam() {
     <div className="district-toolbar">
       {volunteersView ? <>
         <label>Reporting supervisor<select value={supervisorId} onChange={(event) => update({ supervisor_id: event.target.value })}><option value="">All district supervisors</option>{(supervisors.data || []).map((row) => <option key={row.supervisor_id} value={row.supervisor_id}>{row.supervisor_name} · {row.department_name || row.supervisor_code}</option>)}</select></label>
-        <label>Status<select value={status} onChange={(event) => update({ status: event.target.value })}><option value="">All statuses</option>{["PENDING", "ACTIVE", "INACTIVE", "SUSPENDED", "REJECTED"].map((value) => <option key={value}>{value}</option>)}</select></label>
+        <label>Status<select value={status} onChange={(event) => update({ status: event.target.value })}><option value="">All Status</option>{["PENDING", "ACTIVE", "INACTIVE", "SUSPENDED", "REJECTED"].map((value) => <option key={value}>{value}</option>)}</select></label>
       </> : <label>Find supervisor<input type="search" value={search} placeholder="Name, COHV ID, department…" onChange={(event) => { setSearch(event.target.value); update({ page: "1" }); }} /></label>}
       <p className="district-muted">Supervisors and volunteers in your assigned district</p>
     </div>

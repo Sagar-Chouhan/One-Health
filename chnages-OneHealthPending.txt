@@ -1,0 +1,32 @@
+EVENT REPORT - EVENT_TYPE_ID (ARRAY)
+TRAINING ATTENDENT -  training_id (ARRAY)
+Training Imparted - training_id (Array)
+
+
+1. Event Reporting
+* backend/app/modules/events/schemas.py — event_type_id ? list[int], suggested_alert, event_type_names
+* backend/app/modules/events/repository.py — array ke according JOIN/filter queries update
+* backend/app/modules/events/service.py — multiple event IDs validation + edit par SUBMITTED
+* backend/app/modules/events/router.py — optional actor support
+* frontend/src/components/forms/EventReportModal.jsx — multi-select event types + auto Alert Generated
+* frontend/src/components/common/RecordDetailsModal.jsx — event type names display
+2. Capacity Building
+* backend/app/modules/capacity_building/schemas.py — training_id ? list[int], description, training_names
+* backend/app/modules/capacity_building/repository.py — array JOIN/filter + description
+* backend/app/modules/capacity_building/service.py — multiple training IDs validation + SUBMITTED
+* backend/app/modules/capacity_building/router.py — optional actor
+* frontend/src/components/forms/CapacityBuildingModal.jsx — multi-select training + description + PUT
+* frontend/src/components/common/RecordDetailsModal.jsx — training names/description display
+Main DB change
+* event_report.event_type_id ? smallint[]
+* training_imparted.training_id ? smallint[]
+* training_attended.training_id ? smallint[]
+* Existing FK on these array columns removed.
+Main frontend URLs/files:
+frontend/src/components/forms/EventReportModal.jsx
+frontend/src/components/forms/CapacityBuildingModal.jsx
+frontend/src/components/common/RecordDetailsModal.jsx
+Main backend URLs/files:
+backend/app/modules/events/
+backend/app/modules/capacity_building/
+

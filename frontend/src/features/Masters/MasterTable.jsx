@@ -140,8 +140,8 @@ export default function MasterTable({ master, onAccessError, onCatalogChange }) 
         <button type="button" className={`${primaryStyle} shrink-0`} onClick={() => open("create")}>Add record</button>
       </header>
       <div className="border-y border-slate-200 bg-slate-50/75 px-4 py-3.5 sm:px-5">
-        <form onSubmit={applyFilters} className="flex flex-wrap items-end gap-x-3 gap-y-3">
-          <label className="grid w-full min-w-0 gap-1.5 text-xs font-semibold text-slate-700 sm:w-64">
+        <form onSubmit={applyFilters} className="grid grid-cols-1 items-end gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <label className="grid min-w-0 gap-1.5 text-xs font-semibold text-slate-700">
             Search
             <input type="search" name="q" className={`${inputStyle} h-10 min-w-0 font-normal`} maxLength={160} placeholder="Search records" />
           </label>
@@ -149,13 +149,13 @@ export default function MasterTable({ master, onAccessError, onCatalogChange }) 
             <label key={field.name} className="grid min-w-0 gap-1.5 text-xs font-semibold text-slate-700">
               {field.label || (field.name === "department_id" ? "Department Name" : label(field.name))}
               {field.type === "boolean" ? (
-                <select className={`${inputStyle} h-10 min-w-[5rem] font-normal`} name={field.name}>
+                <select className={`${inputStyle} h-10 w-full min-w-0 font-normal`} name={field.name}>
                   <option value="">All</option>
                   <option value="true">Yes</option>
                   <option value="false">No</option>
                 </select>
               ) : field.choices?.length ? (
-                <select className={`${inputStyle} h-10 min-w-[8rem] font-normal`} name={field.name}>
+                <select className={`${inputStyle} h-10 w-full min-w-0 truncate font-normal`} name={field.name}>
                   <option value="">All</option>
                   {field.choices.map((choice) => {
                     const [value, text] = choicePair(choice);
@@ -164,7 +164,7 @@ export default function MasterTable({ master, onAccessError, onCatalogChange }) 
                 </select>
               ) : (
                 <input
-                  className={`${inputStyle} h-10 w-36 max-w-full font-normal`}
+                  className={`${inputStyle} h-10 w-full min-w-0 font-normal`}
                   name={field.name}
                   type={field.type === "integer" ? "number" : "text"}
                   maxLength={160}
@@ -172,8 +172,8 @@ export default function MasterTable({ master, onAccessError, onCatalogChange }) 
               )}
             </label>
           ))}
-          <div className="flex gap-2">
-            <button className={`${buttonStyle} h-10`} type="submit">Apply</button>
+          <div className="grid grid-cols-2 gap-2">
+            <button className={`${primaryStyle} h-10`} type="submit">Apply</button>
             <button className={`${buttonStyle} h-10`} type="reset" onClick={() => changePage({ q: "", filters: [], page: 1 })}>Clear</button>
           </div>
         </form>
@@ -188,24 +188,24 @@ export default function MasterTable({ master, onAccessError, onCatalogChange }) 
         <p role="status" className="p-4 text-sm text-slate-600">Loading records…</p>
       ) : (
         <div className="overflow-x-auto focus-visible:outline focus-visible:-outline-offset-2 focus-visible:outline-[#802b48]" role="region" aria-label="Records table" tabIndex={0}>
-          <table className="w-full border-collapse text-left text-sm sm:min-w-[30rem]">
+          <table className="w-full min-w-[30rem] border-collapse text-left text-sm">
             <thead className="border-b border-slate-200 bg-slate-100/75 text-xs font-semibold text-slate-700">
               <tr>
                 {master.columns.map((column) => (
-                  <th key={column} scope="col" className={`px-2 py-3 sm:whitespace-nowrap sm:px-5 ${column === master.key || column === "is_active" ? "w-px" : ""}`}>{master.column_labels?.[column] || label(column)}</th>
+                  <th key={column} scope="col" className="min-w-24 px-3 py-3 leading-4">{master.column_labels?.[column] || label(column)}</th>
                 ))}
-                <th scope="col" className="w-px whitespace-nowrap px-2 py-3 text-right sm:px-5">Action</th>
+                <th scope="col" className="sticky right-0 w-px bg-slate-100 px-3 py-3 text-center shadow-[-1px_0_0_#e2e8f0]">Actions</th>
               </tr>
             </thead>
             <tbody>
               {data.records.map((item) => (
-                <tr key={item[master.key]} className="border-t border-slate-100 text-slate-800 even:bg-slate-50/40 hover:bg-slate-50">
+                <tr key={item[master.key]} className="border-t border-slate-100 bg-white text-slate-800 even:bg-slate-50 hover:bg-[#fbf4f7]">
                   {master.columns.map((column) => (
-                    <td key={column} className={`px-2 py-2 sm:px-5 ${column === master.key ? "whitespace-nowrap tabular-nums text-slate-600" : ""}`}>
+                    <td key={column} className={`px-3 py-2 break-words ${column === master.key ? "whitespace-nowrap tabular-nums text-slate-600" : ""}`}>
                       {column === "is_active" ? <StatusValue active={item[column]} /> : column === "status" ? <VolunteerStatus status={item[column]} /> : recordValue(item, column)}
                     </td>
                   ))}
-                  <td className="px-2 py-2 sm:px-5">
+                  <td className="sticky right-0 bg-inherit px-2 py-2 shadow-[-1px_0_0_#e2e8f0] sm:px-3">
                     <div className="flex justify-end gap-1.5 whitespace-nowrap sm:gap-2">
                       <button type="button" aria-label={`Edit record ${item[master.key]}`} className={`${buttonStyle} !px-2 !py-1.5 !text-xs sm:!px-3`} onClick={() => open("edit", item)}>Edit</button>
                       <button type="button" aria-label={`Delete record ${item[master.key]}`} className={`${dangerStyle} !px-2 !py-1.5 !text-xs sm:!px-3`} onClick={() => open("delete", item)}>Delete</button>

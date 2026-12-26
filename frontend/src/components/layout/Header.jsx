@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Icon } from "../../lib/icons.jsx";
-import { useToast } from "../../shell/ToastContext.jsx";
-import { clearSession } from "../../lib/session.js";
+import { Icon } from "@/lib/icons.jsx";
+import { useToast } from "@/shell/ToastContext.jsx";
+import { clearSession } from "@/lib/session.js";
 import { useSelector } from "react-redux";
-import { selectSession } from "../../store/authSlice.js";
-import { apiAuthPost } from "../../lib/api.js";
+import { selectSession } from "@/store/authSlice.js";
+import { apiAuthPost } from "@/lib/api.js";
 
 function GovStrip() {
   const toast = useToast();

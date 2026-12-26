@@ -69,10 +69,10 @@ def get_gram_panchayats(
 
 @router.get("/villages", response_model=list[VillageResponse])
 def get_villages(
-	gram_panchayat_lgd_code: int = Query(gt=0),
+	block_lgd_code: int = Query(gt=0),
 	db: Session = Depends(get_db),
 ):
-	return repository.list_villages(db, gram_panchayat_lgd_code)
+	return repository.list_villages(db, block_lgd_code)
 
 
 @router.get("/professions", response_model=list[ProfessionResponse])

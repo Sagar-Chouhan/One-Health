@@ -1,12 +1,12 @@
 import React from "react";
-import { ShellTop, ShellBottom } from "../../../../shell/Shell.jsx";
-import { useReports } from "../hooks/useReports.js";
-import SupervisorBanner from "../components/SupervisorBanner.jsx";
-import ReportTabs from "../components/ReportTabs.jsx";
-import ConsolidatedReportsTab from "../components/ConsolidatedReportsTab.jsx";
-import ReferralsTab from "../components/ReferralsTab.jsx";
-import DataQualityTab from "../components/DataQualityTab.jsx";
-import "../report.css";
+import { ShellTop, ShellBottom } from "@/shell/Shell.jsx";
+import { useReports } from "@/features/cohv-module/Report/hooks/useReports.js";
+import SupervisorBanner from "@/features/cohv-module/Report/components/SupervisorBanner.jsx";
+import ReportTabs from "@/features/cohv-module/Report/components/ReportTabs.jsx";
+import ConsolidatedReportsTab from "@/features/cohv-module/Report/components/ConsolidatedReportsTab.jsx";
+import ReferralsTab from "@/features/cohv-module/Report/components/ReferralsTab.jsx";
+import DataQualityTab from "@/features/cohv-module/Report/components/DataQualityTab.jsx";
+import "@/features/cohv-module/Report/report.css";
 
 export default function ReportPage() {
   const {

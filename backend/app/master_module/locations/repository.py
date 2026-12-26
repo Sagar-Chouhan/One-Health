@@ -153,7 +153,7 @@ def list_gram_panchayats(db: Session, block_lgd_code: int) -> list[dict[str, Any
 	)
 
 
-def list_villages(db: Session, gram_panchayat_lgd_code: int) -> list[dict[str, Any]]:
+def list_villages(db: Session, block_lgd_code: int) -> list[dict[str, Any]]:
 	return _fetch_master(
 		db,
 		f"""
@@ -166,10 +166,10 @@ def list_villages(db: Session, gram_panchayat_lgd_code: int) -> list[dict[str, A
 			v.village_name,
 			v.village_type
 		{ACTIVE_VILLAGE_FROM}
-		  AND v.gram_panchayat_lgd_code = :gram_panchayat_lgd_code
+		  AND v.block_lgd_code = :block_lgd_code
 		ORDER BY v.village_name
 		""",
-		{"gram_panchayat_lgd_code": gram_panchayat_lgd_code},
+		{"block_lgd_code": block_lgd_code},
 	)
 
 

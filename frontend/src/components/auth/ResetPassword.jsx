@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { apiPost } from "../../lib/api.js";
-import { Icon } from "../../lib/icons.jsx";
-import { ShellBottom, ShellTop } from "../../shell/Shell.jsx";
+import { apiPost } from "@/lib/api.js";
+import { Icon } from "@/lib/icons.jsx";
+import { ShellBottom, ShellTop } from "@/shell/Shell.jsx";
 
 function PinField({ id, label, value, onChange, show, onToggle, placeholder }) {
   return (

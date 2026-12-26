@@ -1,13 +1,13 @@
 import { useEffect, useState, useMemo, useCallback } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { Icon } from "../../../lib/icons.jsx";
-import { ShellTop, ShellBottom } from "../../../shell/Shell.jsx";
-import { useToast } from "../../../shell/ToastContext.jsx";
-import { apiAuthPost } from "../../../lib/api.js";
+import { Icon } from "@/lib/icons.jsx";
+import { ShellTop, ShellBottom } from "@/shell/Shell.jsx";
+import { useToast } from "@/shell/ToastContext.jsx";
+import { apiAuthPost } from "@/lib/api.js";
 import { useDispatch, useSelector } from "react-redux";
-import { selectSession } from "../../../store/authSlice.js";
-import { api, getRequestArgs, useApiQuery } from "../../../store/api.js";
-import RecordDetailsModal from "../../../components/common/RecordDetailsModal.jsx";
+import { selectSession } from "@/store/authSlice.js";
+import { api, getRequestArgs, useApiQuery } from "@/store/api.js";
+import RecordDetailsModal from "@/components/common/RecordDetailsModal.jsx";
 
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 

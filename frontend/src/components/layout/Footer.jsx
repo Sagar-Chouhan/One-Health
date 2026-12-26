@@ -1,4 +1,4 @@
-import { useToast } from "../../shell/ToastContext.jsx";
+import { useToast } from "@/shell/ToastContext.jsx";
 
 export default function Footer({ mode }) {
   const toast = useToast();

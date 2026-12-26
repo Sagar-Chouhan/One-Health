@@ -1,9 +1,9 @@
 from datetime import date, datetime, time, date as dt_date, time as dt_time
 from decimal import Decimal
-from typing import Any, Literal
+from typing import Annotated, Any, Literal, get_args
 
 from fastapi import UploadFile
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, field_validator, model_validator
 from app.master_module.lookups.schemas import (
     OptionItem,
     VillageOption,
@@ -22,6 +22,18 @@ from app.master_module.constants import (
 
 BACK_ENTRY_DAYS = 14
 MAX_WORDS = 250
+
+LocationLabel = Literal["Urban", "Rural", "Forest", "Forest-fringe Area", "Tribal"]
+LOCATION_TYPES = get_args(LocationLabel)
+_STORED_LOCATIONS = {label.upper(): label for label in LOCATION_TYPES}
+
+
+def _location_label(value: Any) -> Any:
+    # Allow saved reports to be resubmitted with their uppercase database values.
+    return _STORED_LOCATIONS.get(value, value) if isinstance(value, str) else value
+
+
+LocationType = Annotated[LocationLabel, BeforeValidator(_location_label)]
 
 
 def _word_count(value: str | None) -> int:
@@ -43,7 +55,7 @@ class EventReportForm(BaseModel):
     village_lgd_code: int = Field(gt=0)
     is_out_of_area: bool = False
     purpose_of_visit: str = Field(min_length=1, max_length=300)
-    location_type: Literal["Urban", "Rural"]
+    location_type: LocationType
     total_visits: int = Field(ge=0)
 
     population_type_id: int = Field(gt=0, le=32767)
@@ -124,7 +136,7 @@ class EventReportUpdate(BaseModel):
     village_lgd_code: int | None = Field(default=None, gt=0)
     is_out_of_area: bool | None = None
     purpose_of_visit: str | None = Field(default=None, min_length=1, max_length=300)
-    location_type: Literal["Urban", "Rural", "URBAN", "RURAL"] | None = None
+    location_type: LocationType | None = None
     total_visits: int | None = Field(default=None, ge=0)
 
     population_type_id: int | None = Field(default=None, gt=0, le=32767)

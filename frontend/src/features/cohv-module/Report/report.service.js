@@ -1,7 +1,6 @@
-import { jsPDF } from "jspdf";
-import autoTable from "jspdf-autotable";
-import { apiAuthGet, apiAuthPut, apiAuthPost } from "../../../lib/api.js";
-import { getSupervisorSummary } from "../Supervisor/service.js";
+import { loadPdfTools } from "@/lib/pdf.js";
+import { apiAuthGet, apiAuthPut, apiAuthPost } from "@/lib/api.js";
+import { getSupervisorSummary } from "@/features/cohv-module/Supervisor/service.js";
 import { normalizeReferrals, normalizeDataQualityItems } from "./report.transforms.js";
 
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -102,7 +101,8 @@ export const reportService = {
   /**
    * Trigger consolidated report PDF export
    */
-  exportPdf(fromDate, toDate, supervisorInfo, summary) {
+  async exportPdf(fromDate, toDate, supervisorInfo, summary) {
+    const { jsPDF, autoTable } = await loadPdfTools();
     const { name, pillarLabel: dept, block, district: dist, state } = supervisorInfo;
     const genDate = new Date().toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
 
@@ -344,7 +344,8 @@ export const reportService = {
    * Generate a per-module report PDF. The green-headed "Volunteer and reporting
    * period" block sits on top of every module's records.
    */
-  exportModulePdf(data) {
+  async exportModulePdf(data) {
+    const { jsPDF, autoTable } = await loadPdfTools();
     const genDate = new Date().toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
     const sup = reportActor(data);
     const period = data.period || {};

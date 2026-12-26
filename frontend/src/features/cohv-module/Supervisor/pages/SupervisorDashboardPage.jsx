@@ -1,18 +1,18 @@
 import React, { useEffect, useState, useCallback, useMemo } from "react";
 import { Link } from "react-router-dom";
-import { ShellTop, ShellBottom } from "../../../../shell/Shell.jsx";
-import { Icon } from "../../../../lib/icons.jsx";
-import AtAGlanceTiles from "../components/AtAGlanceTiles.jsx";
-import DataMapSection from "../components/DataMapSection.jsx";
-import PerformanceKPIs from "../components/PerformanceKPIs.jsx";
-import ApprovalsReportsJump from "../components/ApprovalsReportsJump.jsx";
+import { ShellTop, ShellBottom } from "@/shell/Shell.jsx";
+import { Icon } from "@/lib/icons.jsx";
+import AtAGlanceTiles from "@/features/cohv-module/Supervisor/components/AtAGlanceTiles.jsx";
+import DataMapSection from "@/features/cohv-module/Supervisor/components/DataMapSection.jsx";
+import PerformanceKPIs from "@/features/cohv-module/Supervisor/components/PerformanceKPIs.jsx";
+import ApprovalsReportsJump from "@/features/cohv-module/Supervisor/components/ApprovalsReportsJump.jsx";
 import {
   getSupervisorGeoData,
   normalizeSupervisorProfile,
   normalizeSupervisorVolunteers,
-} from "../service.js";
-import { useApiQuery } from "../../../../store/api.js";
-import "../supervisor.css";
+} from "@/features/cohv-module/Supervisor/service.js";
+import { useApiQuery } from "@/store/api.js";
+import "@/features/cohv-module/Supervisor/supervisor.css";
 
 export default function SupervisorDashboardPage() {
   const profileQuery = useApiQuery("/api/supervisors/me", {}, { auth: true });

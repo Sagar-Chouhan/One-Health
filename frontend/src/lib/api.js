@@ -1,5 +1,5 @@
-import { api, API_TAGS, getRequestArgs, queryTags } from '../store/api.js';
-import { store } from '../store/store.js';
+import { api, API_TAGS, getRequestArgs, queryTags } from '@/store/api.js';
+import { store } from '@/store/store.js';
 import { httpRequest } from './http.js';
 
 // Master administration uses its own explicit token and bypasses supervisor auth.

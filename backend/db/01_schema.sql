@@ -545,7 +545,8 @@ CREATE TABLE event_report (
     village_lgd_code     INTEGER      NOT NULL REFERENCES village_master (village_lgd_code),
     is_out_of_area       BOOLEAN      NOT NULL DEFAULT FALSE,
     purpose_of_visit     VARCHAR(300) NOT NULL,
-    location_type        VARCHAR(10)  NOT NULL CHECK (location_type IN ('URBAN', 'RURAL')),
+    location_type        VARCHAR(32)  NOT NULL CHECK (location_type IN
+        ('URBAN', 'RURAL', 'FOREST', 'FOREST-FRINGE AREA', 'TRIBAL')),
     total_visits         INTEGER      NOT NULL CHECK (total_visits >= 0),
     population_type_id   SMALLINT     NOT NULL REFERENCES population_type_master (population_type_id),
     population_other     VARCHAR(200),
@@ -640,6 +641,7 @@ CREATE TABLE referral (
 
     referral_stream       VARCHAR(20)  NOT NULL CHECK (referral_stream IN ('HUMAN', 'ANIMAL', 'ENVIRONMENT', 'FOREST')),
     referral_facility_id  SMALLINT     NOT NULL,
+    referral_institution_name TEXT,
     event_report_id       BIGINT       REFERENCES event_report (event_report_id),
     village_lgd_code      INTEGER      NOT NULL REFERENCES village_master (village_lgd_code),
     event_date            DATE         NOT NULL,

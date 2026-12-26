@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { METRICS } from "../service.js";
+import { METRICS } from "@/features/cohv-module/Supervisor/service.js";
 
 const PAGE_SIZE = 10;
 

@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
-import { getPerformanceKPIs } from "../service.js";
-import { Icon } from "../../../../lib/icons.jsx";
+import { getPerformanceKPIs } from "@/features/cohv-module/Supervisor/service.js";
+import { Icon } from "@/lib/icons.jsx";
 
 const KPI_COLOR_CLASSES = [
   "kpi-blue",

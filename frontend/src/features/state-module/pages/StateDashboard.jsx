@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { useApiQuery } from "../../../store/api.js";
-import { normalizeSupervisorVolunteers, getSupervisorGeoData } from "../../cohv-module/Supervisor/service.js";
-import AtAGlanceTiles from "../../cohv-module/Supervisor/components/AtAGlanceTiles.jsx";
-import DataMapSection from "../../cohv-module/Supervisor/components/DataMapSection.jsx";
-import PerformanceKPIs from "../../cohv-module/Supervisor/components/PerformanceKPIs.jsx";
-import ApprovalsReportsJump from "../../cohv-module/Supervisor/components/ApprovalsReportsJump.jsx";
-import VolunteerPerformanceChart from "../../cohv-module/Supervisor/components/VolunteerPerformanceChart.jsx";
-import DistrictPage from "../../district-module/components/DistrictPage.jsx";
-import { stateProfile, supervisorChartRows, useStateTeamQuery, usePortal } from "../api.js";
+import { useApiQuery } from "@/store/api.js";
+import { normalizeSupervisorVolunteers, getSupervisorGeoData } from "@/features/cohv-module/Supervisor/service.js";
+import AtAGlanceTiles from "@/features/cohv-module/Supervisor/components/AtAGlanceTiles.jsx";
+import DataMapSection from "@/features/cohv-module/Supervisor/components/DataMapSection.jsx";
+import PerformanceKPIs from "@/features/cohv-module/Supervisor/components/PerformanceKPIs.jsx";
+import ApprovalsReportsJump from "@/features/cohv-module/Supervisor/components/ApprovalsReportsJump.jsx";
+import VolunteerPerformanceChart from "@/features/cohv-module/Supervisor/components/VolunteerPerformanceChart.jsx";
+import DistrictPage from "@/features/district-module/components/DistrictPage.jsx";
+import { stateProfile, supervisorChartRows, useStateTeamQuery, usePortal } from "@/features/state-module/api.js";
 
 const DEFAULT_METRICS = { events: true, referrals: true, samples: true, awareness: true, imparted: true, attended: true };
 
@@ -41,10 +41,10 @@ export default function StateDashboard() {
     setExporting(format); setExportError("");
     const snapshot = { account, summary: summary.currentData, supervisors: supervisors.currentData, volunteers: team.currentData };
     try {
-      const exporter = await import("../../nohm-module/dashboardExport.js");
+      const exporter = await import("@/features/nohm-module/dashboardExport.js");
       const data = exporter.buildDashboardExport(snapshot);
       if (format === "csv") exporter.exportDashboardCsv(data);
-      else exporter.exportDashboardPdf(data);
+      else await exporter.exportDashboardPdf(data);
     } catch (reason) { setExportError(reason.message || "Unable to export dashboard data."); }
     finally { setExporting(""); }
   };

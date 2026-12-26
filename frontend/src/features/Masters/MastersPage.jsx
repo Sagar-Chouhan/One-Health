@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { ShellBottom, ShellTop } from "../../shell/Shell.jsx";
+import { ShellBottom, ShellTop } from "@/shell/Shell.jsx";
 import { masterRequest, readMasterToken, storeMasterToken } from "./api.js";
 import { buttonStyle, inputStyle } from "./fields.js";
 import MasterTable from "./MasterTable.jsx";

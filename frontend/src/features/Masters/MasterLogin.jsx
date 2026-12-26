@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ShellBottom, ShellTop } from "../../shell/Shell.jsx";
+import { ShellBottom, ShellTop } from "@/shell/Shell.jsx";
 import { signInMaster, storeMasterToken } from "./api.js";
 
 const inputStyle = "mt-1 block w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 text-sm";

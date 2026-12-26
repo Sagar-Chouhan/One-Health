@@ -2,25 +2,25 @@ import React, { Suspense, lazy } from "react";
 import { Route, Routes } from "react-router-dom";
 
 // Route-based code splitting with React.lazy
-const Login = lazy(() => import("../components/auth/Login.jsx"));
-const ForgotPassword = lazy(() => import("../components/auth/ForgotPassword.jsx"));
-const ResetPassword = lazy(() => import("../components/auth/ResetPassword.jsx"));
-const CohvRoutes = lazy(() => import("../features/cohv-module/index.js"));
-const MasterLogin = lazy(() => import("../features/Masters/MasterLogin.jsx"));
-const MastersPage = lazy(() => import("../features/Masters/MastersPage.jsx"));
-const DistrictRoutes = lazy(() => import("../features/district-module/DistrictRoutes.jsx"));
-const DistrictDashboard = lazy(() => import("../features/district-module/pages/DistrictDashboard.jsx"));
-const DistrictTeam = lazy(() => import("../features/district-module/pages/DistrictTeam.jsx"));
-const DistrictApprovals = lazy(() => import("../features/district-module/pages/DistrictApprovals.jsx"));
-const DistrictReports = lazy(() => import("../features/district-module/pages/DistrictReports.jsx"));
-const DistrictResources = lazy(() => import("../features/district-module/pages/DistrictResources.jsx"));
-const StateRoutes = lazy(() => import("../features/state-module/StateRoutes.jsx"));
-const StateDashboard = lazy(() => import("../features/state-module/pages/StateDashboard.jsx"));
-const StateTeam = lazy(() => import("../features/state-module/pages/StateTeam.jsx"));
-const StateApprovals = lazy(() => import("../features/state-module/pages/StateApprovals.jsx"));
-const StateReports = lazy(() => import("../features/state-module/pages/StateReports.jsx"));
-const StateResources = lazy(() => import("../features/state-module/pages/StateResources.jsx"));
-const NohmRoutes = lazy(() => import("../features/nohm-module/NohmRoutes.jsx"));
+const Login = lazy(() => import("@/components/auth/Login.jsx"));
+const ForgotPassword = lazy(() => import("@/components/auth/ForgotPassword.jsx"));
+const ResetPassword = lazy(() => import("@/components/auth/ResetPassword.jsx"));
+const CohvRoutes = lazy(() => import("@/features/cohv-module/index.js"));
+const MasterLogin = lazy(() => import("@/features/Masters/MasterLogin.jsx"));
+const MastersPage = lazy(() => import("@/features/Masters/MastersPage.jsx"));
+const DistrictRoutes = lazy(() => import("@/features/district-module/DistrictRoutes.jsx"));
+const DistrictDashboard = lazy(() => import("@/features/district-module/pages/DistrictDashboard.jsx"));
+const DistrictTeam = lazy(() => import("@/features/district-module/pages/DistrictTeam.jsx"));
+const DistrictApprovals = lazy(() => import("@/features/district-module/pages/DistrictApprovals.jsx"));
+const DistrictReports = lazy(() => import("@/features/district-module/pages/DistrictReports.jsx"));
+const DistrictResources = lazy(() => import("@/features/district-module/pages/DistrictResources.jsx"));
+const StateRoutes = lazy(() => import("@/features/state-module/StateRoutes.jsx"));
+const StateDashboard = lazy(() => import("@/features/state-module/pages/StateDashboard.jsx"));
+const StateTeam = lazy(() => import("@/features/state-module/pages/StateTeam.jsx"));
+const StateApprovals = lazy(() => import("@/features/state-module/pages/StateApprovals.jsx"));
+const StateReports = lazy(() => import("@/features/state-module/pages/StateReports.jsx"));
+const StateResources = lazy(() => import("@/features/state-module/pages/StateResources.jsx"));
+const NohmRoutes = lazy(() => import("@/features/nohm-module/NohmRoutes.jsx"));
 
 function RouteFallback() {
   return (

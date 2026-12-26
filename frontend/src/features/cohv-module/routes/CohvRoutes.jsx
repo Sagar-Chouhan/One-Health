@@ -2,11 +2,11 @@ import { lazy } from "react";
 import { Route, Routes } from "react-router-dom";
 import ProtectedRoute from "./ProtectedRoute.jsx";
 
-const SupervisorDashboard = lazy(() => import("../Supervisor/pages/SupervisorDashboardPage.jsx"));
-const SupervisorApprovals = lazy(() => import("../pages/SupervisorApprovals.jsx"));
-const ReportPage = lazy(() => import("../Report/pages/ReportPage.jsx"));
-const ResourcePage = lazy(() => import("../Resource/pages/ResourcePage.jsx"));
-const NotFound = lazy(() => import("../../../pages/NotFound.jsx"));
+const SupervisorDashboard = lazy(() => import("@/features/cohv-module/Supervisor/pages/SupervisorDashboardPage.jsx"));
+const SupervisorApprovals = lazy(() => import("@/features/cohv-module/pages/SupervisorApprovals.jsx"));
+const ReportPage = lazy(() => import("@/features/cohv-module/Report/pages/ReportPage.jsx"));
+const ResourcePage = lazy(() => import("@/features/cohv-module/Resource/pages/ResourcePage.jsx"));
+const NotFound = lazy(() => import("@/pages/NotFound.jsx"));
 
 export default function CohvRoutes() {
   return (

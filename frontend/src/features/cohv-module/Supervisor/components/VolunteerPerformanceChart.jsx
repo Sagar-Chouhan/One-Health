@@ -6,8 +6,8 @@ import React, {
   useMemo,
   useCallback,
 } from "react";
-import { echarts } from "../../../../lib/charts.js";
-import { Icon } from "../../../../lib/icons.jsx";
+import { echarts } from "@/lib/charts.js";
+import { Icon } from "@/lib/icons.jsx";
 
 /**
  * 6 Chart Categories with corresponding distinct color palette matching reference UI

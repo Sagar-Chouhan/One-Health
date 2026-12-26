@@ -1,5 +1,5 @@
-import ResourcePage from "../../cohv-module/Resource/pages/ResourcePage.jsx";
-import { usePortal } from "../api.js";
+import ResourcePage from "@/features/cohv-module/Resource/pages/ResourcePage.jsx";
+import { usePortal } from "@/features/state-module/api.js";
 
 export default function StateResources() {
   const { mode } = usePortal();

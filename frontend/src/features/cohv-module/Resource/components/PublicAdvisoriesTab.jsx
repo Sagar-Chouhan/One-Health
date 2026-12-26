@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ADVISORIES_DATA } from "../services/resource.service.js";
+import { ADVISORIES_DATA } from "@/features/cohv-module/Resource/services/resource.service.js";
 
 const DISEASE_OPTIONS = [
   { id: "avian", label: "Avian Influenza (H5N1)", dotColor: "bg-amber-500", activeBg: "bg-[#b45309]" },

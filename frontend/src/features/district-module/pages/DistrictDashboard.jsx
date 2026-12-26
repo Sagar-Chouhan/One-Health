@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useOutletContext } from "react-router-dom";
-import { useApiQuery } from "../../../store/api.js";
-import { districtProfile, supervisorChartRows, useDistrictTeamQuery } from "../api.js";
-import DistrictPage from "../components/DistrictPage.jsx";
-import AtAGlanceTiles from "../../cohv-module/Supervisor/components/AtAGlanceTiles.jsx";
-import DataMapSection from "../../cohv-module/Supervisor/components/DataMapSection.jsx";
-import PerformanceKPIs from "../../cohv-module/Supervisor/components/PerformanceKPIs.jsx";
-import ApprovalsReportsJump from "../../cohv-module/Supervisor/components/ApprovalsReportsJump.jsx";
-import VolunteerPerformanceChart from "../../cohv-module/Supervisor/components/VolunteerPerformanceChart.jsx";
-import { getSupervisorGeoData, normalizeSupervisorVolunteers } from "../../cohv-module/Supervisor/service.js";
+import { useApiQuery } from "@/store/api.js";
+import { districtProfile, supervisorChartRows, useDistrictTeamQuery } from "@/features/district-module/api.js";
+import DistrictPage from "@/features/district-module/components/DistrictPage.jsx";
+import AtAGlanceTiles from "@/features/cohv-module/Supervisor/components/AtAGlanceTiles.jsx";
+import DataMapSection from "@/features/cohv-module/Supervisor/components/DataMapSection.jsx";
+import PerformanceKPIs from "@/features/cohv-module/Supervisor/components/PerformanceKPIs.jsx";
+import ApprovalsReportsJump from "@/features/cohv-module/Supervisor/components/ApprovalsReportsJump.jsx";
+import VolunteerPerformanceChart from "@/features/cohv-module/Supervisor/components/VolunteerPerformanceChart.jsx";
+import { getSupervisorGeoData, normalizeSupervisorVolunteers } from "@/features/cohv-module/Supervisor/service.js";
 
 const DEFAULT_METRICS = { events: true, referrals: true, samples: true, awareness: true, imparted: true, attended: true };
 
