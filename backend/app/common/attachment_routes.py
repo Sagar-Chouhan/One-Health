@@ -8,7 +8,7 @@ and allows subresource streaming (img/video tags) without throwing 401 Unauthori
 
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, HTTPException, Path as FastApiPath, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Path as FastApiPath, Query, Request, Response, status
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -17,6 +17,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.common.authorization import check_supervisor_jurisdiction
+from app.common.thumbnails import ensure_thumbnail
 from app.config.settings import settings
 from app.database.session import get_db
 from app.auth.dependencies import get_current_actor, get_current_volunteer_id
@@ -127,7 +128,9 @@ router = APIRouter(
     include_in_schema=False,
 )
 def get_attachment(
+    request: Request,
     attachment_id: int = FastApiPath(..., gt=0, description="Primary key ID of attachment"),
+    size: str | None = Query(default=None, description="Pass 'thumb' for a cached WebP thumbnail of image attachments."),
     actor: dict | None = Depends(get_attachment_actor),
     db: Session = Depends(get_db),
 ):
@@ -169,12 +172,33 @@ def get_attachment(
             detail="Attachment file could not be found on storage.",
         )
 
+    variant = "orig"
+    media_type = row["mime_type"] or "application/octet-stream"
+    file_name = row["file_name"]
+    if size == "thumb" and row["file_kind"] == "IMAGE":
+        thumb = ensure_thumbnail(attachment_id, target_path)
+        if thumb is not None:
+            target_path = thumb
+            variant = "thumb"
+            media_type = "image/webp"
+            file_name = f"{Path(row['file_name']).stem}.webp"
+
+    stat = target_path.stat()
+    etag = f'"{attachment_id}-{variant}-{stat.st_size}-{stat.st_mtime_ns}"'
+    cache_headers = {
+        "Cache-Control": "private, max-age=86400, immutable",
+        "ETag": etag,
+    }
+    inm = request.headers.get("if-none-match", "")
+    if inm and (inm.strip() == "*" or any(part.strip().removeprefix("W/") == etag for part in inm.split(","))):
+        return Response(status_code=status.HTTP_304_NOT_MODIFIED, headers=cache_headers)
+
     return FileResponse(
         path=target_path,
-        media_type=row["mime_type"] or "application/octet-stream",
-        filename=row["file_name"],
+        media_type=media_type,
+        filename=file_name,
         content_disposition_type="inline",
-        headers={"Cache-Control": "private, no-store"},
+        headers=cache_headers,
     )
 
 

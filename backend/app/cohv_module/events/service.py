@@ -2,7 +2,7 @@ import logging
 from math import ceil
 from typing import Any
 
-from fastapi import HTTPException, status
+from fastapi import BackgroundTasks, HTTPException, status
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from app.master_module.lookups import events as master_repository
 
 from app.master_module.labels import reporting_sector
-from app.common import attachments
+from app.common import alert_mailer, attachments
 from app.cohv_module.events import repository
 from app.cohv_module.events.schemas import (
     ALERT_CATEGORY_OF_SECTOR,
@@ -147,7 +147,13 @@ def _validate(db: Session, data: EventReportForm, scope: dict, sector_code: str)
         raise _invalid('Immediate action taken is required when "Alert generated" is ticked.')
 
 
-def create_event_report(db: Session, volunteer_id: int, data: EventReportForm) -> dict:
+def create_event_report(
+    db: Session,
+    volunteer_id: int,
+    data: EventReportForm,
+    *,
+    background_tasks: BackgroundTasks | None = None,
+) -> dict:
     """Validate and store an event report, its attachments, and - when the
     volunteer ticked Alert generated - the linked alert. All in one
     transaction: if the files cannot be written, nothing is committed."""
@@ -242,6 +248,14 @@ def create_event_report(db: Session, volunteer_id: int, data: EventReportForm) -
 
         db.commit()
 
+        if alert_code and background_tasks is not None:
+            try:
+                payloads = alert_mailer.prepare_new_alert_email(db, alert_code=alert_code)
+                if payloads:
+                    background_tasks.add_task(alert_mailer.dispatch_alert_emails, payloads)
+            except Exception as mail_exc:  # noqa: BLE001 - never fail committed alert
+                logger.warning("Failed to prepare new-alert email for %s: %s", alert_code, mail_exc)
+
     except OSError as exc:
         db.rollback()
         if saved and event:
@@ -335,6 +349,8 @@ def update_event_report(
     event_report_id: int,
     data: EventReportUpdate,
     actor: dict,
+    *,
+    background_tasks: BackgroundTasks | None = None,
 ) -> dict[str, Any]:
     if event_report_id <= 0:
         raise HTTPException(
@@ -462,6 +478,7 @@ def update_event_report(
         },
     )
 
+    created_alert_code = None
     if data.alert_generated:
         existing_alert = db.execute(
             text("SELECT 1 FROM public.alert WHERE event_report_id = :id"),
@@ -469,7 +486,7 @@ def update_event_report(
         ).scalar_one_or_none()
         if not existing_alert:
             category = ALERT_CATEGORY_OF_SECTOR.get(record["sector_code"], DEFAULT_ALERT_CATEGORY)
-            repository.insert_alert(
+            created_alert_code = repository.insert_alert(
                 db,
                 {
                     "volunteer_id": record["volunteer_id"],
@@ -492,4 +509,11 @@ def update_event_report(
         repository.update_event(db, event_report_id, update_fields)
 
     db.commit()
+    if created_alert_code and background_tasks is not None:
+        try:
+            payloads = alert_mailer.prepare_new_alert_email(db, alert_code=created_alert_code)
+            if payloads:
+                background_tasks.add_task(alert_mailer.dispatch_alert_emails, payloads)
+        except Exception as mail_exc:  # noqa: BLE001 - never fail committed alert
+            logger.warning("Failed to prepare new-alert email for %s: %s", created_alert_code, mail_exc)
     return repository.get_by_id(db, event_report_id)

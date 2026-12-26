@@ -49,8 +49,19 @@ const AtAGlanceTiles = React.memo(function AtAGlanceTiles({ summary, teamMetric,
           <Icon name="info" className="info-ico" />
         </div>
         <div className="card-val">{s.open_alerts ?? "—"}</div>
-        <div className="card-sub">Need escalation</div>
-        <Link to={`${approvalsPath}?seg=alerts`} className="card-link">
+        <div className="card-sub">
+          {(s.received_alerts || 0) > 0
+            ? `${s.own_open_alerts ?? 0} own · ${s.received_alerts} from other depts`
+            : "Need escalation"}
+        </div>
+        <Link
+          to={
+            (s.received_alerts || 0) > 0 && (s.own_open_alerts || 0) === 0
+              ? `${approvalsPath}?seg=alerts&filter=received`
+              : `${approvalsPath}?seg=alerts`
+          }
+          className="card-link"
+        >
           Open
         </Link>
       </div>

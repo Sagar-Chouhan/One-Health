@@ -6,6 +6,7 @@ from app.auth.router import router as auth_router
 from app.auth.district import router as district_auth_router
 from app.auth.state import router as state_auth_router
 from app.auth.nohm import router as nohm_auth_router
+from app.auth.unified import router as unified_auth_router
 from app.nohm_module.router import router as nohm_router
 from app.district_module.router import router as district_router
 from app.state_module.router import router as state_router
@@ -21,6 +22,7 @@ from app.common.attachment_routes import router as attachments_router
 
 def include_api_routers(app):
     app.include_router(auth_router)
+    app.include_router(unified_auth_router)
     app.include_router(district_auth_router)
     app.include_router(district_router)
     app.include_router(state_auth_router)

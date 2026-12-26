@@ -208,7 +208,17 @@ def records(db: Session, scope, *, page=1, page_size=25, record_type=None, from_
             SELECT '{table}' AS record_type, t.{pk} AS record_id, t.{code} AS record_code,
                    v.volunteer_id, v.volunteer_code, v.volunteer_name, v.state_lgd_code, st.state_name, v.district_lgd_code,
                    d.district_name,
-                   t.{date_column} AS record_date, t.verification_status
+                   t.{date_column} AS record_date, t.verification_status,
+                   COALESCE((SELECT count(*)::int FROM public.record_verification_log l
+                             WHERE l.entity_type = '{table.upper()}' AND l.entity_id = t.{pk}
+                               AND l.escalation_type IS NOT NULL), 0) AS escalation_count,
+                   EXISTS (SELECT 1 FROM public.record_verification_log l
+                           WHERE l.entity_type = '{table.upper()}' AND l.entity_id = t.{pk}
+                             AND l.escalation_type IN ('DISTRICT_NODAL', 'STATE_NODAL')) AS escalated_to_nodal,
+                   (SELECT l.escalation_type FROM public.record_verification_log l
+                    WHERE l.entity_type = '{table.upper()}' AND l.entity_id = t.{pk}
+                      AND l.escalation_type IS NOT NULL
+                    ORDER BY l.changed_at DESC, l.verification_log_id DESC LIMIT 1) AS latest_escalation_type
             FROM public.{table} t JOIN scoped_volunteers v ON v.volunteer_id = t.volunteer_id
             LEFT JOIN public.district_master d ON d.district_lgd_code = v.district_lgd_code
             LEFT JOIN public.state_master st ON st.state_lgd_code = v.state_lgd_code
@@ -217,7 +227,7 @@ def records(db: Session, scope, *, page=1, page_size=25, record_type=None, from_
     cte = 'WITH scoped_volunteers AS (' + _scope_sql(scope) + '), records AS (' + ' UNION ALL '.join(queries) + ') '
     params = {**scope_params(scope), 'from_date': from_date, 'to_date': to_date, 'limit': page_size, 'offset': (page - 1) * page_size}
     total = db.execute(text(cte + 'SELECT count(*) FROM records'), params).scalar_one()
-    rows = db.execute(text(cte + 'SELECT * FROM records ORDER BY record_date DESC, record_type, record_id DESC LIMIT :limit OFFSET :offset'), params).mappings().all()
+    rows = db.execute(text(cte + 'SELECT * FROM records ORDER BY escalated_to_nodal DESC, record_date DESC, record_type, record_id DESC LIMIT :limit OFFSET :offset'), params).mappings().all()
     return {'data': [dict(row) for row in rows], 'total': total, 'page': page, 'page_size': page_size}
 
 
@@ -234,12 +244,19 @@ def alerts(db: Session, scope, *, page=1, page_size=25, from_date=None, to_date=
     total = db.execute(text('SELECT count(*) ' + base), params).scalar_one()
     rows = db.execute(text('''
         SELECT a.alert_id, a.alert_code, a.volunteer_id, a.description, a.action_taken,
-               a.closure_status, a.current_stage, a.alert_date, a.created_at,
+               a.closure_status, a.current_stage, a.alert_date, a.captured_at, a.created_at,
                COALESCE(NULLIF(a.event_category, ''), ac.alert_category_name) AS alert_name,
                a.risk_level AS severity, dm.department_name AS current_owner,
                v.volunteer_name, v.volunteer_code, v.state_lgd_code, st.state_name, v.district_lgd_code,
-               d.district_name
-    ''' + base + ' ORDER BY a.alert_date DESC, a.alert_id DESC LIMIT :limit OFFSET :offset'), params).mappings().all()
+               d.district_name,
+               COALESCE((SELECT count(*)::int FROM public.alert_escalation_log l WHERE l.alert_id = a.alert_id), 0) AS escalation_count,
+               EXISTS (
+                   SELECT 1 FROM public.alert_escalation_log l
+                   WHERE l.alert_id = a.alert_id AND l.escalation_type IN ('DISTRICT_NODAL', 'STATE_NODAL')
+               ) AS escalated_to_nodal,
+               (SELECT l.escalation_type FROM public.alert_escalation_log l
+                WHERE l.alert_id = a.alert_id ORDER BY l.action_at DESC, l.escalation_id DESC LIMIT 1) AS latest_escalation_type
+    ''' + base + ' ORDER BY escalated_to_nodal DESC, a.alert_date DESC, a.alert_id DESC LIMIT :limit OFFSET :offset'), params).mappings().all()
     return {'data': [dict(row) for row in rows], 'total': total, 'page': page, 'page_size': page_size}
 
 

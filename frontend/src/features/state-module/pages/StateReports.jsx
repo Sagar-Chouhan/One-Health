@@ -9,6 +9,7 @@ import ConsolidatedReportsTab from "../../cohv-module/Report/components/Consolid
 import { reportService } from "../../cohv-module/Report/report.service.js";
 import "../../cohv-module/Report/report.css";
 import { stateProfile, usePortal } from "../api.js";
+import { formatDateCell, formatDateDMY } from "../../../lib/dateFormat.js";
 
 function initialDates() {
   const to = new Date();
@@ -53,7 +54,7 @@ export default function StateReports() {
   const qualityColumns = [
     { key: "record_code", label: "Record ID" }, { key: "volunteer_name", label: "Volunteer" }, { key: "district_name", label: "District" },
     { key: "record_type", label: "Record type", render: (row) => row.record_type.replaceAll("_", " ") },
-    { key: "record_date", label: "Date" }, { key: "verification_status", label: "Review status", render: (row) => <Status value={row.verification_status} /> },
+    { key: "record_date", label: "Date", render: (row) => formatDateDMY(row.record_date) }, { key: "verification_status", label: "Review status", render: (row) => <Status value={row.verification_status} /> },
   ];
   const setPage = (value) => setParams({ tab: activeTab, page: String(value) });
   if (mode === "nohm") qualityColumns.splice(2, 0, { key: "state_name", label: "State / UT" });
@@ -63,11 +64,11 @@ export default function StateReports() {
     {busy && <p className="district-report-notice" role="status">Preparing report…</p>}
     {activeTab === "consolidated" && <ConsolidatedReportsTab working={busy} reportType={type} setReportType={(value) => change(setType, value)}
       fromDate={dates.from} toDate={dates.to} setFromDate={(value) => change(setDates, { ...dates, from: value })} setToDate={(value) => change(setDates, { ...dates, to: value })}
-      searched={searched} dateSummary={`${dates.from} to ${dates.to} · ${mode === "nohm" ? area : account.state_name}`} onSearch={search}
+      searched={searched} dateSummary={`${formatDateDMY(dates.from)} to ${formatDateDMY(dates.to)} · ${mode === "nohm" ? area : account.state_name}`} onSearch={search}
       onReset={() => { setDates(initialDates()); setType("consolidated"); setSearched(null); setError(""); }}
       onExportPdf={() => exportReport("pdf")} onExportExcel={() => exportReport("csv")} />}
     {activeTab === "referrals" && <><p className="district-report-notice">Referral records and follow-up status across {area}.</p>
-      <DistrictTable columns={(referrals.data?.columns || []).map((label, index) => ({ key: String(index), label, render: (row) => row.values[index] || "—" }))}
+      <DistrictTable columns={(referrals.data?.columns || []).map((label, index) => ({ key: String(index), label, render: (row) => formatDateCell(row.values[index]) || "—" }))}
         rows={referralRows.slice((page - 1) * 25, page * 25)} rowKey={(row) => row.id} loading={referrals.isFetching} error={referrals.error} onRetry={referrals.refetch}
         page={page} total={referralRows.length} onPage={setPage} /></>}
     {activeTab === "data-quality" && <><p className="district-report-notice">Verification status of records submitted by volunteers across {area}.</p>

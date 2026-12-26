@@ -743,3 +743,79 @@ def send_report_on_email(
         "email": to_email,
         "status": "SENT",
     }
+
+
+@router.get("/me/notifications")
+def list_my_notifications(
+    volunteer_id: int = Depends(get_current_volunteer_id),
+    limit: int = Query(default=50, ge=1, le=200),
+    db: Session = Depends(get_db),
+):
+    """Return recent status-update notifications for the signed-in COHV volunteer."""
+    from sqlalchemy import text as _text
+
+    unread = db.execute(
+        _text("SELECT count(*)::int FROM public.notification WHERE volunteer_id = :vid AND NOT is_read"),
+        {"vid": volunteer_id},
+    ).scalar_one()
+    rows = db.execute(
+        _text(
+            """
+            SELECT notification_id, title, detail, is_read, read_at, created_at
+            FROM public.notification
+            WHERE volunteer_id = :vid
+            ORDER BY created_at DESC, notification_id DESC
+            LIMIT :limit
+            """
+        ),
+        {"vid": volunteer_id, "limit": limit},
+    ).mappings().all()
+    return {"unread_count": unread, "notifications": [dict(r) for r in rows]}
+
+
+@router.post("/me/notifications/{notification_id}/read")
+def mark_notification_read(
+    notification_id: int = Path(gt=0),
+    volunteer_id: int = Depends(get_current_volunteer_id),
+    db: Session = Depends(get_db),
+):
+    """Mark a single volunteer notification as read."""
+    from sqlalchemy import text as _text
+
+    row = db.execute(
+        _text(
+            """
+            UPDATE public.notification
+               SET is_read = TRUE, read_at = COALESCE(read_at, CURRENT_TIMESTAMP)
+             WHERE notification_id = :nid AND volunteer_id = :vid
+            RETURNING notification_id, is_read, read_at
+            """
+        ),
+        {"nid": notification_id, "vid": volunteer_id},
+    ).mappings().one_or_none()
+    if row is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Notification not found.")
+    db.commit()
+    return dict(row)
+
+
+@router.post("/me/notifications/mark-all-read")
+def mark_all_notifications_read(
+    volunteer_id: int = Depends(get_current_volunteer_id),
+    db: Session = Depends(get_db),
+):
+    """Mark all unread notifications as read for the signed-in volunteer."""
+    from sqlalchemy import text as _text
+
+    result = db.execute(
+        _text(
+            """
+            UPDATE public.notification
+               SET is_read = TRUE, read_at = CURRENT_TIMESTAMP
+             WHERE volunteer_id = :vid AND NOT is_read
+            """
+        ),
+        {"vid": volunteer_id},
+    )
+    db.commit()
+    return {"marked_read": result.rowcount or 0}

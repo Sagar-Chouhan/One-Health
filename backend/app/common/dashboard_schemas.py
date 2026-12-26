@@ -12,6 +12,9 @@ class TeamSummary(BaseModel):
     total_visits: int
     alerts_generated: int
     open_alerts: int
+    own_open_alerts: int = 0
+    received_alerts: int = 0
+    unseen_received_alerts: int = 0
     referrals: int
     referrals_followup: int
     samples: int

@@ -18,6 +18,7 @@ alembic==1.14.0                    # database migrations
 # --- Auth / uploads ---
 PyJWT==2.10.1                      # JWT access tokens (HS256)
 python-multipart==0.0.20           # required by FastAPI for file uploads (UploadFile)
+Pillow==11.1.0                     # image thumbnail generation (WebP)
 
 # Note: password/PIN hashing uses hashlib.scrypt from the standard library,
 # so no passlib/bcrypt dependency is needed.

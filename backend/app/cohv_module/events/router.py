@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Form, Path, Query, Request, status
+from fastapi import APIRouter, BackgroundTasks, Depends, Form, Path, Query, Request, status
 from sqlalchemy.orm import Session
 
 from app.common.attachments import parse_multipart_or_json
@@ -90,13 +90,14 @@ def get_event_report_record(
 )
 async def submit_event_report(
     request: Request,
+    background_tasks: BackgroundTasks,
     volunteer_id: int = Depends(get_current_volunteer_id),
     db: Session = Depends(get_db),
 ):
     """Submit an event report with its photos, videos and documents. The
     Primary sector is taken from the volunteer's COHV type, not the request."""
     data = await parse_multipart_or_json(request, EventReportForm)
-    return service.create_event_report(db, volunteer_id, data)
+    return service.create_event_report(db, volunteer_id, data, background_tasks=background_tasks)
 
 
 @router.put(
@@ -107,6 +108,7 @@ async def submit_event_report(
 )
 async def update_event_report_record(
     request: Request,
+    background_tasks: BackgroundTasks,
     event_report_id: Annotated[
         int,
         Path(
@@ -128,6 +130,7 @@ async def update_event_report_record(
         event_report_id=event_report_id,
         data=data,
         actor=actor,
+        background_tasks=background_tasks,
     )
     return {
         "success": True,

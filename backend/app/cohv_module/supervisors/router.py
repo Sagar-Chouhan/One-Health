@@ -1,8 +1,10 @@
+import logging
 from datetime import date
 
-from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Path, Query, status
 from sqlalchemy.orm import Session
 
+from app.common import alert_mailer
 from app.database.session import get_db
 from app.master_module.departments import repository as departments
 from app.master_module.departments.schemas import DepartmentName
@@ -20,9 +22,13 @@ from app.cohv_module.supervisors.schemas import (
     TeamSummary,
     AlertActionRequest,
     AlertActionResponse,
+    AlertEscalationHistoryItem,
+    AlertEscalationTargetsResponse,
     AlertRow,
     VerificationActionRequest,
     VerificationActionResponse,
+    VerificationEscalationTargetsResponse,
+    VerificationHistoryItem,
     VerificationRow,
 )
 router = APIRouter(
@@ -236,31 +242,93 @@ def my_team_alerts(
     return repository.team_alerts(db, supervisor_id)
 
 
+@router.post("/me/alerts/mark-seen")
+def mark_alerts_seen(
+    supervisor_id: int = Depends(get_current_supervisor_id),
+    db: Session = Depends(get_db),
+):
+    """Mark all received escalated alerts as seen for the signed-in supervisor."""
+    updated = repository.mark_received_alerts_seen(db, supervisor_id)
+    return {"marked_seen": updated}
+
+
+@router.get("/me/alerts/{alert_id}/targets", response_model=AlertEscalationTargetsResponse)
+def alert_escalation_targets(
+    alert_id: int = Path(gt=0),
+    supervisor_id: int = Depends(get_current_supervisor_id),
+    db: Session = Depends(get_db),
+):
+    """Eligible inter-department supervisors (same state & district), District Nodal, and State Nodal."""
+    data = repository.get_alert_escalation_targets(db, supervisor_id, alert_id)
+    if data is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Alert not found in your queue.")
+    return data
+
+
+@router.get("/me/alerts/{alert_id}/history", response_model=list[AlertEscalationHistoryItem])
+def alert_escalation_history(
+    alert_id: int = Path(gt=0),
+    supervisor_id: int = Depends(get_current_supervisor_id),
+    db: Session = Depends(get_db),
+):
+    """Escalation timeline for an alert in the supervisor's queue."""
+    rows = repository.get_alert_escalation_history(db, supervisor_id, alert_id)
+    if rows is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Alert not found in your queue.")
+    return rows
+
+
 @router.post(
     "/me/alerts/{alert_id}/action",
     response_model=AlertActionResponse,
 )
 def act_on_alert(
     data: AlertActionRequest,
+    background_tasks: BackgroundTasks,
     alert_id: int = Path(gt=0),
     supervisor_id: int = Depends(get_current_supervisor_id),
     db: Session = Depends(get_db),
 ):
-    """Escalate, resolve, or close an alert from your team."""
-    remarks = data.remarks
-    if data.department and not remarks:
-        remarks = f"Escalated to {data.department}"
-    row = repository.set_alert_status(
-        db,
-        supervisor_id=supervisor_id,
-        alert_id=alert_id,
-        action=data.action,
-        remarks=remarks,
-    )
+    """Escalate (inter-department, district nodal, state nodal), resolve, or close an alert."""
+    dept_ids = list(data.department_ids or [])
+    if data.department_id and data.department_id not in dept_ids:
+        dept_ids.append(data.department_id)
+    try:
+        row = repository.set_alert_status(
+            db,
+            supervisor_id=supervisor_id,
+            alert_id=alert_id,
+            action=data.action,
+            remarks=data.remarks,
+            escalation_type=data.escalation_type,
+            department_ids=dept_ids or None,
+            department_name=data.department,
+            target_supervisor_id=data.target_supervisor_id,
+        )
+    except ValueError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(exc)) from exc
     if row is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Alert not found on your team.")
-    done = {"escalate": "escalated to district", "resolve": "resolved and closed", "close": "closed"}
-    return {"message": f"Alert {done.get(data.action, data.action)}.", **row}
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Alert not found in your queue.")
+    message = row.pop("summary_message", None) or f"Alert {data.action} completed."
+    email_targets = row.pop("email_targets", None)
+    if email_targets:
+        try:
+            payloads = alert_mailer.prepare_escalation_emails(
+                db,
+                alert_id=row["alert_id"],
+                from_supervisor_id=supervisor_id,
+                escalation_type=email_targets["escalation_type"],
+                target_supervisor_ids=email_targets.get("target_supervisor_ids"),
+                target_admin_ids=email_targets.get("target_admin_ids"),
+                remarks=email_targets.get("remarks"),
+            )
+            if payloads:
+                background_tasks.add_task(alert_mailer.dispatch_alert_emails, payloads)
+        except Exception as mail_exc:  # noqa: BLE001 - never fail committed escalation
+            logging.getLogger(__name__).warning(
+                "Failed to prepare escalation email for alert %s: %s", alert_id, mail_exc
+            )
+    return {"message": message, **row}
 
 
 @router.get("/me/verifications", response_model=list[VerificationRow])
@@ -270,6 +338,48 @@ def my_team_verifications(
 ):
     """Field-records awaiting verification queue for the signed-in supervisor's team."""
     return repository.team_verifications(db, supervisor_id)
+
+
+@router.post("/me/verifications/mark-seen")
+def mark_verifications_seen(
+    supervisor_id: int = Depends(get_current_supervisor_id),
+    db: Session = Depends(get_db),
+):
+    """Mark all received escalated verification records as seen."""
+    updated = repository.mark_received_verifications_seen(db, supervisor_id)
+    return {"marked_seen": updated}
+
+
+@router.get("/me/verifications/{record_type}/{record_id}/targets", response_model=VerificationEscalationTargetsResponse)
+def verification_escalation_targets(
+    record_type: str = Path(),
+    record_id: int = Path(gt=0),
+    supervisor_id: int = Depends(get_current_supervisor_id),
+    db: Session = Depends(get_db),
+):
+    """Eligible inter-department supervisors (same state & district), District Nodal, and State Nodal."""
+    if record_type not in repository.TABLE_PK_MAP:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, f"Invalid record type '{record_type}'.")
+    data = repository.get_verification_escalation_targets(db, supervisor_id, record_type, record_id)
+    if data is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Record not found in your queue.")
+    return data
+
+
+@router.get("/me/verifications/{record_type}/{record_id}/history", response_model=list[VerificationHistoryItem])
+def verification_history(
+    record_type: str = Path(),
+    record_id: int = Path(gt=0),
+    supervisor_id: int = Depends(get_current_supervisor_id),
+    db: Session = Depends(get_db),
+):
+    """Audit and escalation history for a field record."""
+    if record_type not in repository.TABLE_PK_MAP:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, f"Invalid record type '{record_type}'.")
+    rows = repository.get_verification_history(db, supervisor_id, record_type, record_id)
+    if rows is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Record not found in your queue.")
+    return rows
 
 
 @router.get("/me/verifications/{record_type}/{record_id}")
@@ -348,28 +458,39 @@ def act_on_verification(
     if existing is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Record not found on your team.")
 
-    if existing["verification_status"] == canonical_status:
+    if existing["verification_status"] == canonical_status and canonical_status != "ESCALATED":
         return {
             "message": f"Record {existing['record_code']} is already in '{display_label}' status.",
             "record_id": record_id,
             "record_code": existing["record_code"],
             "record_type": record_type,
             "verification_status": canonical_status,
+            "escalations_created": 0,
         }
 
-    # 4. Perform update
-    row = repository.set_verification_status(
-        db,
-        supervisor_id=supervisor_id,
-        record_type=record_type,
-        record_id=record_id,
-        new_status=canonical_status,
-        remarks=data.remarks,
-    )
+    # 4. Perform update + audit log + volunteer notification
+    dept_ids = list(data.department_ids or [])
+    if data.department_id and data.department_id not in dept_ids:
+        dept_ids.append(data.department_id)
+    try:
+        row = repository.set_verification_status(
+            db,
+            supervisor_id=supervisor_id,
+            record_type=record_type,
+            record_id=record_id,
+            new_status=canonical_status,
+            remarks=data.remarks,
+            escalation_type=data.escalation_type,
+            department_ids=dept_ids or None,
+            target_supervisor_id=data.target_supervisor_id,
+        )
+    except ValueError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(exc)) from exc
     if row is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Record not found on your team.")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Record not found in your queue.")
 
+    message = row.pop("summary_message", None) or f"Record {row['record_code']} updated to '{display_label}'."
     return {
-        "message": f"Record {row['record_code']} updated to '{display_label}'.",
+        "message": message,
         **row,
     }

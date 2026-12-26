@@ -1,6 +1,7 @@
 import React from "react";
 import ExportCard from "./ExportCard.jsx";
 import { REPORT_OPTIONS } from "../report.service.js";
+import { formatDateDMY } from "../../../../lib/dateFormat.js";
 
 export default function ConsolidatedReportsTab({
   reportType,
@@ -98,7 +99,7 @@ export default function ConsolidatedReportsTab({
       {searched ? (
         <>
           <p className="rep-export-ready">
-            Showing <strong>{searchedLabel}</strong> for {searched.fromDate} to {searched.toDate}. Download below.
+            Showing <strong>{searchedLabel}</strong> for {formatDateDMY(searched.fromDate)} to {formatDateDMY(searched.toDate)}. Download below.
           </p>
           <div className="rep-exports-grid">
             <ExportCard type="pdf" title="Export PDF" onExport={onExportPdf} />
