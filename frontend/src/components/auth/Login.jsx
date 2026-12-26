@@ -31,12 +31,6 @@ const MINISTRIES = [
   ["pcb", "Pollution Control Board"],
 ];
 
-const DEMO_ACCOUNTS = {
-  "mohfw@onehealth.in": { password: "mohfw@oh2026", role: "ministry", ministry: "mohfw" },
-  "dahd@onehealth.in": { password: "dahd@oh2026", role: "ministry", ministry: "dahd" },
-  "forest@onehealth.in": { password: "forest@oh2026", role: "ministry", ministry: "forest" },
-};
-
 function RoleSelector({ selectedRole, onChange }) {
   return (
     <div className="grid grid-cols-3 gap-2 mb-4" role="radiogroup" aria-label="Access level">
@@ -322,9 +316,10 @@ export default function Login() {
     navigate("/supervisor-dashboard");
   };
 
+  const unavailable = role === 'ministry' || role === 'block';
   const submit = async (event) => {
     event.preventDefault();
-    if (busy) return;
+    if (busy || unavailable) return;
     setError("");
     setBusy(true);
     try {
@@ -372,15 +367,7 @@ export default function Login() {
         navigate("/nohm-dashboard");
         return;
       }
-      const account = DEMO_ACCOUNTS[email.trim().toLowerCase()];
-      if (!email.trim() || !password) throw new Error("Please enter both your login ID and password.");
-      if (!account || account.password !== password) throw new Error("The login ID or password is incorrect.");
-      if (account.role !== role) throw new Error(`This account belongs to ${ROLE_NAMES[account.role]}. Please choose that access level above.`);
-      if (role === "ministry" && (!ministry || ministry !== account.ministry)) throw new Error(ministry ? "The selected department does not match this account." : "Please select your department.");
-      window.setTimeout(() => {
-        setBusy(false);
-        toast(`${ROLE_NAMES[role]} dashboard is not part of this build yet.`);
-      }, 600);
+      throw new Error("Sign-in is unavailable for this access level.");
     } catch (reason) {
       setBusy(false);
       setError(reason.detail || reason.message || "Sign in failed.");
@@ -453,6 +440,7 @@ export default function Login() {
               <button
                 type="submit"
                 className="w-full h-11 bg-[#802b48] hover:bg-[#6d243d] text-white text-sm font-semibold rounded-md flex items-center justify-center gap-2 cursor-pointer border-0 shadow-xs transition-all hover:shadow-sm disabled:opacity-75 disabled:pointer-events-none group"
+                disabled={busy || unavailable}
                 aria-busy={busy}
               >
                 {busy ? (
@@ -462,7 +450,7 @@ export default function Login() {
                   </>
                 ) : (
                   <>
-                    <span>{role ? `Sign in as ${ROLE_NAMES[role]}` : "Sign in"}</span>
+                    <span>{unavailable ? "Sign-in unavailable" : role ? `Sign in as ${ROLE_NAMES[role]}` : "Sign in"}</span>
                     <Icon name="arrow" className="w-4 h-4 shrink-0 !stroke-white group-hover:translate-x-1 transition-transform" />
                   </>
                 )}

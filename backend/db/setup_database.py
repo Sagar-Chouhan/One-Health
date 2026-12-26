@@ -116,7 +116,6 @@ def main() -> None:
     else:
         print("skipped blocks and sample villages (no --blocks-dump)")
 
-    run_file(args.target, "04_sample_supervisors.sql")
     print(f"done - set DB_NAME={args.target} in .env to use it")
 
 
